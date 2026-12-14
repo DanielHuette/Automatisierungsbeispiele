@@ -96,9 +96,9 @@ die wichtigsten Kunden auf offene Tickets. Bevor er etwas bei Kunden ändert, et
 erstattet, muss ein Mensch zustimmen. Diese Freigabe ist technisch am Werkzeug eingestellt, nicht nur als Satz in den
 Anweisungen.</p></div>
 <div class="rivet">
-<figure><img src="bilder/rivet/02-aufbau.jpg" alt="Aufbau des Agenten Rivet im n8n-Editor" loading="lazy" decoding="async"><figcaption>Aufbau in n8n</figcaption></figure>
-<figure><img src="bilder/rivet/01-call-brief.jpg" alt="Rivet bereitet ein Kundengespräch vor" loading="lazy" decoding="async"><figcaption>Gesprächsvorbereitung</figcaption></figure>
-<figure><img src="bilder/rivet/04-freigabe-abfrage.jpg" alt="Rivet fragt vor einer Erstattung um Erlaubnis" loading="lazy" decoding="async"><figcaption>Freigabe vor einer Erstattung</figcaption></figure>
+<figure><a href="bilder/rivet/02-aufbau.jpg" target="_blank" rel="noopener"><img src="bilder/rivet/02-aufbau.jpg" alt="Aufbau des Agenten Rivet im n8n-Editor" loading="lazy" decoding="async"></a><figcaption>Aufbau in n8n</figcaption></figure>
+<figure><a href="bilder/rivet/01-call-brief.jpg" target="_blank" rel="noopener"><img src="bilder/rivet/01-call-brief.jpg" alt="Rivet bereitet ein Kundengespräch vor" loading="lazy" decoding="async"></a><figcaption>Gesprächsvorbereitung</figcaption></figure>
+<figure><a href="bilder/rivet/04-freigabe-abfrage.jpg" target="_blank" rel="noopener"><img src="bilder/rivet/04-freigabe-abfrage.jpg" alt="Rivet fragt vor einer Erstattung um Erlaubnis" loading="lazy" decoding="async"></a><figcaption>Freigabe vor einer Erstattung</figcaption></figure>
 </div>
 <p class="datei"><a href="{REPO_URL}/tree/main/rivet">Rivet auf GitHub: Agent, reparierter Übungsagent und Beschreibung</a></p>
 </section>"""
