@@ -1,0 +1,295 @@
+{
+  "name": "Eingangsrechnung bezahlen",
+  "nodes": [
+    {
+      "name": "Täglich um 7:40 Uhr",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "40 7 * * *"
+            }
+          ]
+        }
+      },
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Fällige Rechnungen finden",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "select pg_sleep(6.69); insert into demo.protokoll (ablauf, schritt, daten) values ('Eingangsrechnung bezahlen', 'Fällige Rechnungen finden', $1::jsonb) returning id",
+        "options": {
+          "queryReplacement": "={{ JSON.stringify($json) }}"
+        }
+      },
+      "position": [
+        260,
+        0
+      ]
+    },
+    {
+      "name": "Erinnerung speichern",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "select pg_sleep(7.34); insert into demo.protokoll (ablauf, schritt, daten) values ('Eingangsrechnung bezahlen', 'Erinnerung speichern', $1::jsonb) returning id",
+        "options": {
+          "queryReplacement": "={{ JSON.stringify($json) }}"
+        }
+      },
+      "position": [
+        520,
+        0
+      ]
+    },
+    {
+      "name": "Notiz 450 -175",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Nichts geht unter\n### Jeden Morgen kommt die Erinnerung an fällige Rechnungen.",
+        "width": 240,
+        "height": 150,
+        "color": 7
+      },
+      "position": [
+        450,
+        -175
+      ]
+    },
+    {
+      "name": "Sie überweisen",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "parameters": {
+        "amount": 7.1,
+        "unit": "seconds"
+      },
+      "position": [
+        780,
+        0
+      ]
+    },
+    {
+      "name": "Notiz 710 -175",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Hier entscheiden Sie\n### Überwiesen wird nur von Ihnen, nichts geht von allein raus.",
+        "width": 240,
+        "height": 150,
+        "color": 6
+      },
+      "position": [
+        710,
+        -175
+      ]
+    },
+    {
+      "name": "Abbuchung erkennen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "await new Promise((resolve) => setTimeout(resolve, $runIndex === 0 ? 7000 : 10650));\nif ($runIndex === 0) {\n  throw new Error('Dienst antwortet nicht (Zeitüberschreitung)');\n}\nreturn [{ json: {\"lieferant\": \"Webhoster Muster\", \"betrag\": 23.88, \"verwendungszweck\": \"INV-88412\"} }];"
+      },
+      "position": [
+        1040,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 5000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "name": "Nachricht an Sie",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "await new Promise((resolve) => setTimeout(resolve, 7420));\nreturn [{ json: { ...{\"lieferant\": \"Webhoster Muster\", \"betrag\": 23.88, \"verwendungszweck\": \"INV-88412\"}, ...($input.first()?.json ?? {}) } }];"
+      },
+      "position": [
+        910,
+        360
+      ]
+    },
+    {
+      "name": "Sie prüfen den Zugang",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "parameters": {
+        "amount": 8.1,
+        "unit": "seconds"
+      },
+      "position": [
+        1180,
+        360
+      ]
+    },
+    {
+      "name": "Notiz 840 185",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Absicherung\n### Nach zwei Fehlversuchen bekommen Sie Bescheid.",
+        "width": 240,
+        "height": 150,
+        "color": 7
+      },
+      "position": [
+        840,
+        185
+      ]
+    },
+    {
+      "name": "Notiz 1110 185",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Hier entscheiden Sie\n### Sie prüfen, dann läuft es weiter.",
+        "width": 240,
+        "height": 150,
+        "color": 6
+      },
+      "position": [
+        1110,
+        185
+      ]
+    },
+    {
+      "name": "Notiz 970 -175",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Zwei Versuche\n### Antwortet der Dienst nicht: neuer Versuch nach 5 Sekunden.",
+        "width": 240,
+        "height": 150,
+        "color": 7
+      },
+      "position": [
+        970,
+        -175
+      ]
+    },
+    {
+      "name": "Als bezahlt markieren",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "select pg_sleep(6.56); insert into demo.protokoll (ablauf, schritt, daten) values ('Eingangsrechnung bezahlen', 'Als bezahlt markieren', $1::jsonb) returning id",
+        "options": {
+          "queryReplacement": "={{ JSON.stringify($json) }}"
+        }
+      },
+      "position": [
+        1300,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Täglich um 7:40 Uhr": {
+      "main": [
+        [
+          {
+            "node": "Fällige Rechnungen finden",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fällige Rechnungen finden": {
+      "main": [
+        [
+          {
+            "node": "Erinnerung speichern",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Erinnerung speichern": {
+      "main": [
+        [
+          {
+            "node": "Sie überweisen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Abbuchung erkennen": {
+      "main": [
+        [
+          {
+            "node": "Als bezahlt markieren",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Nachricht an Sie",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Nachricht an Sie": {
+      "main": [
+        [
+          {
+            "node": "Sie prüfen den Zugang",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sie prüfen den Zugang": {
+      "main": [
+        [
+          {
+            "node": "Abbuchung erkennen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sie überweisen": {
+      "main": [
+        [
+          {
+            "node": "Abbuchung erkennen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Berlin",
+    "saveManualExecutions": true,
+    "saveExecutionProgress": true,
+    "saveDataSuccessExecution": "all",
+    "saveDataErrorExecution": "all"
+  }
+}

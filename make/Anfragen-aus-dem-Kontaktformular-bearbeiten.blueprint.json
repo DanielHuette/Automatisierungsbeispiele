@@ -1,0 +1,206 @@
+{
+  "name": "Anfragen aus dem Kontaktformular bearbeiten",
+  "flow": [
+    {
+      "id": 1,
+      "mapper": {},
+      "module": "gateway:CustomWebHook",
+      "version": 1,
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Anfrage vom Kontaktformular"
+        }
+      },
+      "parameters": {
+        "hook": null,
+        "maxResults": 1
+      }
+    },
+    {
+      "id": 3,
+      "mapper": {
+        "duration": 7
+      },
+      "module": "util:FunctionSleep",
+      "version": 1,
+      "metadata": {
+        "designer": {
+          "x": 300,
+          "y": 0,
+          "name": "In der Kundenliste speichern"
+        }
+      },
+      "parameters": {}
+    },
+    {
+      "id": 4,
+      "mapper": {
+        "url": "https://kalender.malerbetrieb-muster.invalid/freie-termine",
+        "method": "get",
+        "parseResponse": true
+      },
+      "module": "http:MakeRequest",
+      "version": 4,
+      "metadata": {
+        "designer": {
+          "x": 600,
+          "y": 0,
+          "name": "Freie Termine im Kalender holen"
+        }
+      },
+      "parameters": {
+        "authenticationType": "noAuth"
+      },
+      "onerror": [
+        {
+          "id": 5,
+          "mapper": {
+            "duration": 11
+          },
+          "module": "util:FunctionSleep",
+          "version": 1,
+          "metadata": {
+            "designer": {
+              "x": 900,
+              "y": 280,
+              "name": "Nachricht an Sie: Kalender prüfen"
+            }
+          },
+          "parameters": {}
+        },
+        {
+          "id": 6,
+          "mapper": {},
+          "module": "builtin:Resume",
+          "version": 1,
+          "metadata": {
+            "designer": {
+              "x": 1200,
+              "y": 280,
+              "name": "Ohne Termin weitermachen"
+            }
+          },
+          "parameters": {}
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "mapper": null,
+      "module": "builtin:BasicRouter",
+      "version": 1,
+      "metadata": {
+        "designer": {
+          "x": 900,
+          "y": 0,
+          "name": "Eilt die Anfrage?"
+        }
+      },
+      "parameters": {},
+      "routes": [
+        {
+          "flow": [
+            {
+              "id": 8,
+              "mapper": {
+                "duration": 4
+              },
+              "module": "util:FunctionSleep",
+              "version": 1,
+              "metadata": {
+                "designer": {
+                  "x": 1200,
+                  "y": -280,
+                  "name": "Rückruf heute einplanen"
+                }
+              },
+              "parameters": {},
+              "filter": {
+                "name": "Eilt",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{1.eilt}}",
+                      "b": "ja",
+                      "o": "text:equal"
+                    }
+                  ]
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "flow": [
+            {
+              "id": 9,
+              "mapper": {
+                "duration": 13
+              },
+              "module": "util:FunctionSleep",
+              "version": 1,
+              "metadata": {
+                "designer": {
+                  "x": 1200,
+                  "y": 0,
+                  "name": "Angebotsentwurf erstellen"
+                }
+              },
+              "parameters": {}
+            },
+            {
+              "id": 10,
+              "mapper": {
+                "duration": 6
+              },
+              "module": "util:FunctionSleep",
+              "version": 1,
+              "metadata": {
+                "designer": {
+                  "x": 1500,
+                  "y": 0,
+                  "name": "Sie prüfen den Entwurf"
+                }
+              },
+              "parameters": {}
+            },
+            {
+              "id": 11,
+              "mapper": {
+                "name": "angebot",
+                "scope": "roundtrip",
+                "value": "Angebot an {{1.name}} versendet"
+              },
+              "module": "util:SetVariable2",
+              "version": 1,
+              "metadata": {
+                "designer": {
+                  "x": 1800,
+                  "y": 0,
+                  "name": "Angebot versenden"
+                }
+              },
+              "parameters": {}
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "metadata": {
+    "instant": true,
+    "version": 1,
+    "designer": {
+      "orphans": []
+    }
+  },
+  "scheduling": {
+    "type": "immediately"
+  },
+  "interface": {
+    "input": [],
+    "output": []
+  }
+}

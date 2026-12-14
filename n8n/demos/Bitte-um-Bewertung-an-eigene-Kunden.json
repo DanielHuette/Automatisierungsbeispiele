@@ -1,0 +1,263 @@
+{
+  "name": "Bitte um Bewertung an eigene Kunden",
+  "nodes": [
+    {
+      "name": "Täglich um 9:15 Uhr",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "15 9 * * *"
+            }
+          ]
+        }
+      },
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Fertige Aufträge holen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "await new Promise((resolve) => setTimeout(resolve, 7000));\nreturn [{ json: { ...{\"kunde\": \"Dachdeckerei Muster GmbH\", \"mail\": \"info@dach-muster.test\", \"kein_widerspruch\": \"ja\", \"betreff\": \"Wie zufrieden waren Sie?\", \"mailtext\": \"Guten Tag, Ihr Auftrag ist abgeschlossen. Über eine Google-Bewertung würden wir uns freuen.\"}, ...($input.first()?.json ?? {}) } }];"
+      },
+      "position": [
+        260,
+        0
+      ]
+    },
+    {
+      "name": "Widerspruch prüfen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "await new Promise((resolve) => setTimeout(resolve, 6850));\nreturn [{ json: { ...{\"kunde\": \"Dachdeckerei Muster GmbH\", \"mail\": \"info@dach-muster.test\", \"kein_widerspruch\": \"ja\", \"betreff\": \"Wie zufrieden waren Sie?\", \"mailtext\": \"Guten Tag, Ihr Auftrag ist abgeschlossen. Über eine Google-Bewertung würden wir uns freuen.\"}, ...($input.first()?.json ?? {}) } }];"
+      },
+      "position": [
+        520,
+        0
+      ]
+    },
+    {
+      "name": "Notiz 450 -175",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Rücksicht auf Kunden\n### Wer nicht angeschrieben werden will, wird ausgelassen.",
+        "width": 240,
+        "height": 150,
+        "color": 7
+      },
+      "position": [
+        450,
+        -175
+      ]
+    },
+    {
+      "name": "Bitte um Bewertung mailen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "await new Promise((resolve) => setTimeout(resolve, $runIndex === 0 ? 5800 : 6920));\nif ($runIndex === 0) {\n  throw new Error('Dienst antwortet nicht (Zeitüberschreitung)');\n}\nreturn [{ json: {\"kunde\": \"Dachdeckerei Muster GmbH\", \"mail\": \"info@dach-muster.test\", \"kein_widerspruch\": \"ja\", \"betreff\": \"Wie zufrieden waren Sie?\", \"mailtext\": \"Guten Tag, Ihr Auftrag ist abgeschlossen. Über eine Google-Bewertung würden wir uns freuen.\"} }];"
+      },
+      "position": [
+        780,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 5000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "name": "Nachricht an Sie",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "await new Promise((resolve) => setTimeout(resolve, 7150));\nreturn [{ json: { ...{\"kunde\": \"Dachdeckerei Muster GmbH\", \"mail\": \"info@dach-muster.test\", \"kein_widerspruch\": \"ja\", \"betreff\": \"Wie zufrieden waren Sie?\", \"mailtext\": \"Guten Tag, Ihr Auftrag ist abgeschlossen. Über eine Google-Bewertung würden wir uns freuen.\"}, ...($input.first()?.json ?? {}) } }];"
+      },
+      "position": [
+        650,
+        360
+      ]
+    },
+    {
+      "name": "Sie prüfen den Zugang",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "parameters": {
+        "amount": 8.3,
+        "unit": "seconds"
+      },
+      "position": [
+        920,
+        360
+      ]
+    },
+    {
+      "name": "Notiz 580 185",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Absicherung\n### Nach zwei Fehlversuchen bekommen Sie Bescheid.",
+        "width": 240,
+        "height": 150,
+        "color": 7
+      },
+      "position": [
+        580,
+        185
+      ]
+    },
+    {
+      "name": "Notiz 850 185",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Hier entscheiden Sie\n### Sie prüfen, dann läuft es weiter.",
+        "width": 240,
+        "height": 150,
+        "color": 6
+      },
+      "position": [
+        850,
+        185
+      ]
+    },
+    {
+      "name": "Notiz 710 -175",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Zwei Versuche\n### Antwortet der Dienst nicht: neuer Versuch nach 5 Sekunden.",
+        "width": 240,
+        "height": 150,
+        "color": 7
+      },
+      "position": [
+        710,
+        -175
+      ]
+    },
+    {
+      "name": "Erinnerung planen",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "select pg_sleep(7.02); insert into demo.protokoll (ablauf, schritt, daten) values ('Bitte um Bewertung an eigene Kunden', 'Erinnerung planen', $1::jsonb) returning id",
+        "options": {
+          "queryReplacement": "={{ JSON.stringify($json) }}"
+        }
+      },
+      "position": [
+        1040,
+        0
+      ]
+    },
+    {
+      "name": "Notiz 970 -175",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Nach 7 Tagen\n### Die Erinnerung wird gleich mit festgehalten.",
+        "width": 240,
+        "height": 150,
+        "color": 7
+      },
+      "position": [
+        970,
+        -175
+      ]
+    }
+  ],
+  "connections": {
+    "Täglich um 9:15 Uhr": {
+      "main": [
+        [
+          {
+            "node": "Fertige Aufträge holen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fertige Aufträge holen": {
+      "main": [
+        [
+          {
+            "node": "Widerspruch prüfen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Bitte um Bewertung mailen": {
+      "main": [
+        [
+          {
+            "node": "Erinnerung planen",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Nachricht an Sie",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Nachricht an Sie": {
+      "main": [
+        [
+          {
+            "node": "Sie prüfen den Zugang",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sie prüfen den Zugang": {
+      "main": [
+        [
+          {
+            "node": "Bitte um Bewertung mailen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Widerspruch prüfen": {
+      "main": [
+        [
+          {
+            "node": "Bitte um Bewertung mailen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Berlin",
+    "saveManualExecutions": true,
+    "saveExecutionProgress": true,
+    "saveDataSuccessExecution": "all",
+    "saveDataErrorExecution": "all"
+  }
+}

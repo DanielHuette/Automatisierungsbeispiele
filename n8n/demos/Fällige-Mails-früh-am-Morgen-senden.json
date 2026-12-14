@@ -1,0 +1,290 @@
+{
+  "name": "Fällige Mails früh am Morgen senden",
+  "nodes": [
+    {
+      "name": "Täglich um 6:47 Uhr",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "47 6 * * *"
+            }
+          ]
+        }
+      },
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Fällige Mails holen",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "select pg_sleep(5.8); insert into demo.protokoll (ablauf, schritt, daten) values ('Fällige Mails früh am Morgen senden', 'Fällige Mails holen', $1::jsonb) returning id",
+        "options": {
+          "queryReplacement": "={{ JSON.stringify($json) }}"
+        }
+      },
+      "position": [
+        260,
+        0
+      ]
+    },
+    {
+      "name": "Notiz 190 -175",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Nur was fällig ist\n### Es werden nur Mails geholt, die heute raus sollen.",
+        "width": 240,
+        "height": 150,
+        "color": 7
+      },
+      "position": [
+        190,
+        -175
+      ]
+    },
+    {
+      "name": "PDF-Datei anhängen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "await new Promise((resolve) => setTimeout(resolve, 6700));\nreturn [{ json: { ...{\"faellige_mails\": 3, \"betreff\": \"Ihr Vertrag\", \"betrieb\": \"Malerbetrieb Muster GmbH\"}, ...($input.first()?.json ?? {}) } }];"
+      },
+      "position": [
+        520,
+        0
+      ]
+    },
+    {
+      "name": "Mailserver erreichen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "await new Promise((resolve) => setTimeout(resolve, $runIndex === 0 ? 6010 : 7790));\nif ($runIndex === 0) {\n  throw new Error('Dienst antwortet nicht (Zeitüberschreitung)');\n}\nreturn [{ json: {\"faellige_mails\": 3, \"betreff\": \"Ihr Vertrag\", \"betrieb\": \"Malerbetrieb Muster GmbH\"} }];"
+      },
+      "position": [
+        780,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 5000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "name": "Nachricht an Sie",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "await new Promise((resolve) => setTimeout(resolve, 7220));\nreturn [{ json: { ...{\"faellige_mails\": 3, \"betreff\": \"Ihr Vertrag\", \"betrieb\": \"Malerbetrieb Muster GmbH\"}, ...($input.first()?.json ?? {}) } }];"
+      },
+      "position": [
+        650,
+        360
+      ]
+    },
+    {
+      "name": "Sie prüfen den Zugang",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "parameters": {
+        "amount": 9,
+        "unit": "seconds"
+      },
+      "position": [
+        920,
+        360
+      ]
+    },
+    {
+      "name": "Notiz 580 185",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Absicherung\n### Nach zwei Fehlversuchen bekommen Sie Bescheid.",
+        "width": 240,
+        "height": 150,
+        "color": 7
+      },
+      "position": [
+        580,
+        185
+      ]
+    },
+    {
+      "name": "Notiz 850 185",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Hier entscheiden Sie\n### Sie prüfen, dann läuft es weiter.",
+        "width": 240,
+        "height": 150,
+        "color": 6
+      },
+      "position": [
+        850,
+        185
+      ]
+    },
+    {
+      "name": "Notiz 710 -175",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Zwei Versuche\n### Antwortet der Dienst nicht: neuer Versuch nach 5 Sekunden.",
+        "width": 240,
+        "height": 150,
+        "color": 7
+      },
+      "position": [
+        710,
+        -175
+      ]
+    },
+    {
+      "name": "Mails senden",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "await new Promise((resolve) => setTimeout(resolve, 6730));\nreturn [{ json: { ...{\"faellige_mails\": 3, \"betreff\": \"Ihr Vertrag\", \"betrieb\": \"Malerbetrieb Muster GmbH\"}, ...($input.first()?.json ?? {}) } }];"
+      },
+      "position": [
+        1040,
+        0
+      ]
+    },
+    {
+      "name": "Als gesendet ablegen",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "select pg_sleep(6.38); insert into demo.protokoll (ablauf, schritt, daten) values ('Fällige Mails früh am Morgen senden', 'Als gesendet ablegen', $1::jsonb) returning id",
+        "options": {
+          "queryReplacement": "={{ JSON.stringify($json) }}"
+        }
+      },
+      "position": [
+        1300,
+        0
+      ]
+    },
+    {
+      "name": "Notiz 1230 -175",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Immer nachvollziehbar\n### Es ist festgehalten, was schon verschickt wurde.",
+        "width": 240,
+        "height": 150,
+        "color": 7
+      },
+      "position": [
+        1230,
+        -175
+      ]
+    }
+  ],
+  "connections": {
+    "Täglich um 6:47 Uhr": {
+      "main": [
+        [
+          {
+            "node": "Fällige Mails holen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fällige Mails holen": {
+      "main": [
+        [
+          {
+            "node": "PDF-Datei anhängen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mailserver erreichen": {
+      "main": [
+        [
+          {
+            "node": "Mails senden",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Nachricht an Sie",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Nachricht an Sie": {
+      "main": [
+        [
+          {
+            "node": "Sie prüfen den Zugang",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sie prüfen den Zugang": {
+      "main": [
+        [
+          {
+            "node": "Mailserver erreichen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "PDF-Datei anhängen": {
+      "main": [
+        [
+          {
+            "node": "Mailserver erreichen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mails senden": {
+      "main": [
+        [
+          {
+            "node": "Als gesendet ablegen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Berlin",
+    "saveManualExecutions": true,
+    "saveExecutionProgress": true,
+    "saveDataSuccessExecution": "all",
+    "saveDataErrorExecution": "all"
+  }
+}

@@ -1,0 +1,232 @@
+{
+  "name": "Anfrage per Mail einordnen",
+  "nodes": [
+    {
+      "name": "Neue Mail im Postfach",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "video-0ac18eaf",
+        "options": {}
+      },
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Mail speichern",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "select pg_sleep(7.23); insert into demo.protokoll (ablauf, schritt, daten) values ('Anfrage per Mail einordnen', 'Mail speichern', $1::jsonb) returning id",
+        "options": {
+          "queryReplacement": "={{ JSON.stringify($json) }}"
+        }
+      },
+      "position": [
+        260,
+        0
+      ]
+    },
+    {
+      "name": "Auf Werbung prüfen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "await new Promise((resolve) => setTimeout(resolve, 7380));\nreturn [{ json: { ...{\"von\": \"kontakt@zahnarzt-beispiel.test\", \"betreff_mail\": \"Frage zu Ihrem Chatbot\", \"text\": \"Was kostet ein Chatbot für unsere Praxis?\", \"keine_werbung\": \"ja\", \"betrieb\": \"Malerbetrieb Muster GmbH\"}, ...($input.first()?.json ?? {}) } }];"
+      },
+      "position": [
+        520,
+        0
+      ]
+    },
+    {
+      "name": "Notiz 450 -175",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Werbung fliegt raus\n### Nur echte Anfragen laufen weiter.",
+        "width": 240,
+        "height": 150,
+        "color": 7
+      },
+      "position": [
+        450,
+        -175
+      ]
+    },
+    {
+      "name": "Mail einordnen",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "parameters": {
+        "promptType": "define",
+        "text": "Sie sortieren Mails für Malerbetrieb Muster GmbH. Ordnen Sie diese Mail von kontakt@zahnarzt-beispiel.test ein. Betreff: Frage zu Ihrem Chatbot. Text: Was kostet ein Chatbot für unsere Praxis?. Nennen Sie die Art der Mail, zum Beispiel Preisanfrage, Terminwunsch oder Sonstiges, und ob Sie sich sicher sind. Höchstens drei Sätze, ohne Einleitung."
+      },
+      "position": [
+        780,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "name": "Claude (KI-Modell)",
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.3,
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "id",
+          "value": "claude-haiku-5-5"
+        },
+        "options": {
+          "maxTokensToSample": 2000
+        }
+      },
+      "position": [
+        860,
+        200
+      ]
+    },
+    {
+      "name": "Notiz 760 -175",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Nur ein Vorschlag\n### Bei Zweifel entscheiden Sie.",
+        "width": 240,
+        "height": 150,
+        "color": 7
+      },
+      "position": [
+        760,
+        -175
+      ]
+    },
+    {
+      "name": "Sie prüfen die Einordnung",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "parameters": {
+        "amount": 17.7,
+        "unit": "seconds"
+      },
+      "position": [
+        1140,
+        0
+      ]
+    },
+    {
+      "name": "Notiz 1070 -175",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Hier entscheiden Sie\n### Ohne Ihr Okay wird nichts angelegt.",
+        "width": 240,
+        "height": 150,
+        "color": 6
+      },
+      "position": [
+        1070,
+        -175
+      ]
+    },
+    {
+      "name": "Kontakt und Anfrage anlegen",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "select pg_sleep(8.09); insert into demo.protokoll (ablauf, schritt, daten) values ('Anfrage per Mail einordnen', 'Kontakt und Anfrage anlegen', $1::jsonb) returning id",
+        "options": {
+          "queryReplacement": "={{ JSON.stringify($json) }}"
+        }
+      },
+      "position": [
+        1400,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Neue Mail im Postfach": {
+      "main": [
+        [
+          {
+            "node": "Mail speichern",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mail speichern": {
+      "main": [
+        [
+          {
+            "node": "Auf Werbung prüfen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claude (KI-Modell)": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Mail einordnen",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Auf Werbung prüfen": {
+      "main": [
+        [
+          {
+            "node": "Mail einordnen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mail einordnen": {
+      "main": [
+        [
+          {
+            "node": "Sie prüfen die Einordnung",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sie prüfen die Einordnung": {
+      "main": [
+        [
+          {
+            "node": "Kontakt und Anfrage anlegen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Berlin",
+    "saveManualExecutions": true,
+    "saveExecutionProgress": true,
+    "saveDataSuccessExecution": "all",
+    "saveDataErrorExecution": "all"
+  }
+}

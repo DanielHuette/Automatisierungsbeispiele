@@ -1,0 +1,434 @@
+[
+ {
+  "gruppe": "betrieb",
+  "name": "N50 Postausgang",
+  "ausloeser": "Täglich um 6:47",
+  "text": "Verschickt alle fälligen Mails aus dem Postausgang der Kundenverwaltung, hängt fehlende Rechnungs-PDFs an und legt jede gesendete Mail ab. Fehlschläge landen in der Prüfliste und Daniel bekommt Bescheid. Eine Sperre verhindert, dass zwei Läufe gleichzeitig senden.",
+  "datei": "n8n/betrieb/N50-Postausgang.json",
+  "film": null
+ },
+ {
+  "gruppe": "betrieb",
+  "name": "N51 Postfach abrufen",
+  "ausloeser": "Jede Stunde",
+  "text": "Holt neue Mails aus dem Firmenpostfach in die Kundenverwaltung. Jeder Fehler wird einzeln in die Prüfliste eingetragen, statt den ganzen Lauf abzubrechen.",
+  "datei": "n8n/betrieb/N51-Postfach-abrufen.json",
+  "film": null
+ },
+ {
+  "gruppe": "betrieb",
+  "name": "N52 Mails einordnen (KI)",
+  "ausloeser": "Jede Stunde",
+  "text": "Ordnet bis zu zehn neue Mails mit Claude Haiku ein, zum Beispiel als Anfrage, Kundenmail oder Antwort auf ein Angebot. Ergebnis und Verbrauch an Tokens (Abrechnungseinheiten des Sprachmodells) werden gespeichert. Ist die Schnittstelle gestört, hält der Ablauf an und meldet es.",
+  "datei": "n8n/betrieb/N52-Mails-einordnen-KI.json",
+  "film": null
+ },
+ {
+  "gruppe": "betrieb",
+  "name": "N60 Verträge und Fristen",
+  "ausloeser": "Täglich um 6:53",
+  "text": "Prüft die Verträge der Firma auf anstehende Fristen, etwa Kündigung oder Verlängerung, und trägt jede Frist genau einmal in die Prüfliste ein.",
+  "datei": "n8n/betrieb/N60-Verträge-und-Fristen.json",
+  "film": null
+ },
+ {
+  "gruppe": "betrieb",
+  "name": "N61 Monatsrückblick",
+  "ausloeser": "Am Monatsersten um 7:10",
+  "text": "Erstellt aus den Firmenzahlen einen Monatsrückblick, hängt noch offene Voraussetzungen an und schickt ihn an Daniel.",
+  "datei": "n8n/betrieb/N61-Monatsrückblick.json",
+  "film": null
+ },
+ {
+  "gruppe": "betrieb",
+  "name": "N62 Kosten im Blick",
+  "ausloeser": "Montags um 8:05",
+  "text": "Vergleicht die Kosten der KI-Schnittstelle für Woche und Monat mit dem vereinbarten Rahmen und legt den Bericht im Cockpit ab.",
+  "datei": "n8n/betrieb/N62-Kosten-im-Blick.json",
+  "film": null
+ },
+ {
+  "gruppe": "betrieb",
+  "name": "N63 Programme aktuell halten",
+  "ausloeser": "Am Monatsersten um 7:20",
+  "text": "Liest den Bericht über veraltete Programmversionen auf dem Server und trägt fällige Aktualisierungen in die Prüfliste ein.",
+  "datei": "n8n/betrieb/N63-Programme-aktuell-halten.json",
+  "film": null
+ },
+ {
+  "gruppe": "betrieb",
+  "name": "Z01 Morgenüberblick",
+  "ausloeser": "Täglich um 7:00",
+  "text": "Stellt den Tag im Cockpit zusammen: Termine, offene Freigaben, unbekannte Absender, neue Anfragen, überfällige Rechnungen, fällige Aufgaben, offene Forderungen und den Zahlungseingang im Monat.",
+  "datei": "n8n/betrieb/Z01-Morgenüberblick.json",
+  "film": null
+ },
+ {
+  "gruppe": "betrieb",
+  "name": "Z03 Tagesroutine CRM",
+  "ausloeser": "Täglich um 6:00",
+  "text": "Die tägliche Runde der Kundenverwaltung (CRM, Customer Relationship Management): Mahnungen, Abo-Rechnungen, fällige Monatsprüfungen, Bitten um Bewertung, abgelaufene Angebote und Nachfass-Mails. Jeder Teil ist einzeln abgesichert, ein Fehler stoppt die anderen nicht.",
+  "datei": "n8n/betrieb/Z03-Tagesroutine-CRM.json",
+  "film": null
+ },
+ {
+  "gruppe": "betrieb",
+  "name": "Z04 Termin-Erinnerungen an Kunden",
+  "ausloeser": "Täglich um 8:47",
+  "text": "Kunden mit einem Termin am nächsten Tag bekommen eine Erinnerungsmail, aber nur, wenn ihre Terminbestätigung vorher wirklich verschickt wurde.",
+  "datei": "n8n/betrieb/Z04-Termin-Erinnerungen-an-Kunden.json",
+  "film": null
+ },
+ {
+  "gruppe": "betrieb",
+  "name": "Z05 Termin-Erinnerungen an Daniel",
+  "ausloeser": "Alle 5 Minuten",
+  "text": "Erinnert Daniel im Cockpit kurz vor jedem Termin, mit Uhrzeit, Art des Termins, Kunde und Ort. Jeder Termin wird nur einmal gemeldet.",
+  "datei": "n8n/betrieb/Z05-Termin-Erinnerungen-an-Daniel.json",
+  "film": null
+ },
+ {
+  "gruppe": "betrieb",
+  "name": "Z08 Belege nachtragen",
+  "ausloeser": "Jede Stunde",
+  "text": "Trägt hochgeladene Belege bei ihrer Ausgabe nach, wenn das beim Hochladen nicht geklappt hat. Passt eine Datei nicht, bekommt Daniel einen Hinweis mit dem Grund.",
+  "datei": "n8n/betrieb/Z08-Belege-nachtragen.json",
+  "film": null
+ },
+ {
+  "gruppe": "demo",
+  "name": "Anfrage in Angebotsentwurf verwandeln",
+  "ausloeser": "Neue Formularanfrage",
+  "text": "Neue Anfragen aus dem Kontaktformular werden gespeichert und zu einem Angebotsentwurf aufbereitet. Verschickt wird erst, wenn Sie den Entwurf freigeben.",
+  "datei": "n8n/demos/Anfrage-in-Angebotsentwurf-verwandeln.json",
+  "film": "Anfrage-in-Angebotsentwurf-verwandeln.mp4"
+ },
+ {
+  "gruppe": "demo",
+  "name": "Anfrage per Mail einordnen",
+  "ausloeser": "Neue Mail im Postfach",
+  "text": "Neue Mails im Firmenpostfach werden gespeichert, von Werbung getrennt und als Anfrage eingeordnet. Bei Unsicherheit entscheiden Sie.",
+  "datei": "n8n/demos/Anfrage-per-Mail-einordnen.json",
+  "film": "Anfrage-per-Mail-einordnen.mp4"
+ },
+ {
+  "gruppe": "demo",
+  "name": "Anfrage per Telefon oder vor Ort",
+  "ausloeser": "Sie tragen die Anfrage ein",
+  "text": "Eine Anfrage aus Telefonat oder Gespräch wird gespeichert, der Termin eingetragen und die Bestätigung per Mail verschickt.",
+  "datei": "n8n/demos/Anfrage-per-Telefon-oder-vor-Ort.json",
+  "film": "Anfrage-per-Telefon-oder-vor-Ort.mp4"
+ },
+ {
+  "gruppe": "demo",
+  "name": "Anfrage über das Kontaktformular",
+  "ausloeser": "Kontaktformular abgeschickt",
+  "text": "Jede Anfrage aus dem Kontaktformular wird festgehalten, und der Absender bekommt sofort eine Bestätigung.",
+  "datei": "n8n/demos/Anfrage-über-das-Kontaktformular.json",
+  "film": "Anfrage-über-das-Kontaktformular.mp4"
+ },
+ {
+  "gruppe": "demo",
+  "name": "Angebot nachfassen",
+  "ausloeser": "Täglich um 9:00 Uhr",
+  "text": "Jeden Tag werden offene Angebote ohne Antwort gefunden und per Mail nachgefasst. Die nächste Erinnerung wird gleich mit eingeplant.",
+  "datei": "n8n/demos/Angebot-nachfassen.json",
+  "film": "Angebot-nachfassen.mp4"
+ },
+ {
+  "gruppe": "demo",
+  "name": "Auskunft nach Datenschutz erteilen",
+  "ausloeser": "Auskunfts-Mail kommt an",
+  "text": "Eine Auskunftsanfrage wird festgehalten, die Daten zur Person werden gesammelt. Die Antwort geht erst raus, wenn Sie zustimmen.",
+  "datei": "n8n/demos/Auskunft-nach-Datenschutz-erteilen.json",
+  "film": "Auskunft-nach-Datenschutz-erteilen.mp4"
+ },
+ {
+  "gruppe": "demo",
+  "name": "Behörden- und Steuerfristen im Blick",
+  "ausloeser": "Täglich um 6:57 Uhr",
+  "text": "Jeden Morgen werden die anstehenden Fristen der nächsten 14 Tage zusammengestellt. Abgehakt wird erst, wenn Sie es erledigt haben.",
+  "datei": "n8n/demos/Behörden-und-Steuerfristen-im-Blick.json",
+  "film": "Behörden--und-Steuerfristen-im-Blick.mp4"
+ },
+ {
+  "gruppe": "demo",
+  "name": "Beiträge planen und veröffentlichen",
+  "ausloeser": "Täglich um 8:30 Uhr",
+  "text": "Fällige Beiträge werden gefunden und als Entwurf geschrieben. Veröffentlicht wird erst, wenn Sie zustimmen.",
+  "datei": "n8n/demos/Beiträge-planen-und-veröffentlichen.json",
+  "film": "Beiträge-planen-und-veröffentlichen.mp4"
+ },
+ {
+  "gruppe": "demo",
+  "name": "Besichtigungstermin mit Erinnerung",
+  "ausloeser": "Terminanfrage kommt herein",
+  "text": "Eine Terminanfrage wird eingetragen und bestätigt. Am Vortag folgt eine Erinnerung an die Kundschaft.",
+  "datei": "n8n/demos/Besichtigungstermin-mit-Erinnerung.json",
+  "film": "Besichtigungstermin-mit-Erinnerung.mp4"
+ },
+ {
+  "gruppe": "demo",
+  "name": "Bitte um Bewertung an eigene Kunden",
+  "ausloeser": "Täglich um 9:15 Uhr",
+  "text": "Nach jedem abgeschlossenen Auftrag geht eine freundliche Bitte um Bewertung an den Kunden. Wer das nicht möchte, wird ausgelassen.",
+  "datei": "n8n/demos/Bitte-um-Bewertung-an-eigene-Kunden.json",
+  "film": "Bitte-um-Bewertung-an-eigene-Kunden.mp4"
+ },
+ {
+  "gruppe": "demo",
+  "name": "Dokumente unveränderbar archivieren",
+  "ausloeser": "Neues Dokument kommt an",
+  "text": "Jedes neue Dokument wird sicher und unveränderbar abgelegt, und das Ende der Aufbewahrungsfrist wird gleich mit eingetragen.",
+  "datei": "n8n/demos/Dokumente-unveränderbar-archivieren.json",
+  "film": "Dokumente-unveränderbar-archivieren.mp4"
+ },
+ {
+  "gruppe": "demo",
+  "name": "Eingangsrechnung bezahlen",
+  "ausloeser": "Täglich um 7:40 Uhr",
+  "text": "Fällige Eingangsrechnungen werden jeden Morgen gefunden und Sie werden erinnert. Wenn die Abbuchung erscheint, wird die Rechnung als bezahlt markiert.",
+  "datei": "n8n/demos/Eingangsrechnung-bezahlen.json",
+  "film": "Eingangsrechnung-bezahlen.mp4"
+ },
+ {
+  "gruppe": "demo",
+  "name": "Eingangsrechnung in die Buchhaltung",
+  "ausloeser": "Rechnung im Postfach",
+  "text": "Eine Rechnung im Postfach wird ausgelesen, in die Buchhaltungsliste eingetragen und an das Steuerbüro weitergegeben.",
+  "datei": "n8n/demos/Eingangsrechnung-in-die-Buchhaltung.json",
+  "film": "Eingangsrechnung-in-die-Buchhaltung.mp4"
+ },
+ {
+  "gruppe": "demo",
+  "name": "Fällige Mails früh am Morgen senden",
+  "ausloeser": "Täglich um 6:47 Uhr",
+  "text": "Jeden Morgen werden die fälligen Mails geholt, mit PDF-Datei versehen und verschickt. Danach ist festgehalten, was raus ist.",
+  "datei": "n8n/demos/Fällige-Mails-früh-am-Morgen-senden.json",
+  "film": "Fällige-Mails-früh-am-Morgen-senden.mp4"
+ },
+ {
+  "gruppe": "demo",
+  "name": "Google-Bewertungen beantworten",
+  "ausloeser": "Jede Stunde",
+  "text": "Jede Stunde werden neue Google-Bewertungen abgerufen und mit KI eine persönliche Antwort vorgeschlagen. Veröffentlicht wird erst, wenn Sie die Antwort freigeben.",
+  "datei": "n8n/demos/Google-Bewertungen-beantworten.json",
+  "film": "Google-Bewertungen-beantworten.mp4"
+ },
+ {
+  "gruppe": "demo",
+  "name": "Jahresabschluss",
+  "ausloeser": "Zum Jahresende",
+  "text": "Zum Jahresende entsteht aus Ihren Zahlen die Einnahmen-Überschuss-Rechnung, die Sie am Ende prüfen.",
+  "datei": "n8n/demos/Jahresabschluss.json",
+  "film": "Jahresabschluss.mp4"
+ },
+ {
+  "gruppe": "demo",
+  "name": "Kunden an Termine erinnern",
+  "ausloeser": "Täglich um 8:47 Uhr",
+  "text": "Jeden Morgen werden die Termine von morgen geholt, und jeder Kunde bekommt eine Erinnerung per Mail.",
+  "datei": "n8n/demos/Kunden-an-Termine-erinnern.json",
+  "film": "Kunden-an-Termine-erinnern.mp4"
+ },
+ {
+  "gruppe": "demo",
+  "name": "Kunden über Etappen informieren",
+  "ausloeser": "Aufgabe wird abgehakt",
+  "text": "Wird eine Aufgabe abgehakt, wird sie festgehalten. Ist sie als Meldung markiert, bekommt der Kunde automatisch eine Mail.",
+  "datei": "n8n/demos/Kunden-über-Etappen-informieren.json",
+  "film": "Kunden-über-Etappen-informieren.mp4"
+ },
+ {
+  "gruppe": "demo",
+  "name": "Kundenmails als Eintrag festhalten",
+  "ausloeser": "Mail eines Kunden",
+  "text": "Jede Kundenmail wird als eigener Eintrag gespeichert, der Kunde bekommt eine Bestätigung, und für Sie wird eine Nachricht abgelegt.",
+  "datei": "n8n/demos/Kundenmails-als-Eintrag-festhalten.json",
+  "film": "Kundenmails-als-Eintrag-festhalten.mp4"
+ },
+ {
+  "gruppe": "demo",
+  "name": "Kundenunterlagen per Mail ablegen",
+  "ausloeser": "Kunde antwortet per Mail",
+  "text": "Antwortet ein Kunde per Mail mit einem Anhang, wird beides gespeichert, dem richtigen Projekt zugeordnet und Sie bekommen einen Hinweis.",
+  "datei": "n8n/demos/Kundenunterlagen-per-Mail-ablegen.json",
+  "film": "Kundenunterlagen-per-Mail-ablegen.mp4"
+ },
+ {
+  "gruppe": "demo",
+  "name": "Monatsbericht an Abo-Kunden",
+  "ausloeser": "Monatsletzter, 18:00 Uhr",
+  "text": "Am Monatsende werden die Ergebnisse gesammelt und als Bericht formuliert. Verschickt wird erst, wenn Sie zustimmen.",
+  "datei": "n8n/demos/Monatsbericht-an-Abo-Kunden.json",
+  "film": "Monatsbericht-an-Abo-Kunden.mp4"
+ },
+ {
+  "gruppe": "demo",
+  "name": "Monatsprüfung für Abo-Kunden",
+  "ausloeser": "Täglich um 7:23 Uhr",
+  "text": "Jeden Morgen wird gefunden, welche Abo-Kunden zur Monatsprüfung dran sind, und ein Vorher-Nachher-Bericht wird erstellt. Entwürfe für Verbesserungen werden erst nach Ihrer Freigabe vorbereitet.",
+  "datei": "n8n/demos/Monatsprüfung-für-Abo-Kunden.json",
+  "film": "Monatsprüfung-für-Abo-Kunden.mp4"
+ },
+ {
+  "gruppe": "demo",
+  "name": "Monatsrückblick in Zahlen",
+  "ausloeser": "Monatserster, 7:10 Uhr",
+  "text": "Am Monatsanfang werden die Zahlen des Vormonats geholt, verglichen und als Rückblick per Mail zu Ihnen geschickt.",
+  "datei": "n8n/demos/Monatsrückblick-in-Zahlen.json",
+  "film": "Monatsrückblick-in-Zahlen.mp4"
+ },
+ {
+  "gruppe": "demo",
+  "name": "Newsletter abmelden",
+  "ausloeser": "Abmelde-Link geklickt",
+  "text": "Wer sich abmelden möchte, ist sofort abgemeldet. Die Adresse wird gesperrt und festgehalten.",
+  "datei": "n8n/demos/Newsletter-abmelden.json",
+  "film": "Newsletter-abmelden.mp4"
+ },
+ {
+  "gruppe": "demo",
+  "name": "Newsletter abonnieren",
+  "ausloeser": "Neue Newsletter-Anmeldung",
+  "text": "Neue Anmeldungen werden geprüft und per Mail bestätigt. In Ihre Liste kommt nur, wer selbst zustimmt.",
+  "datei": "n8n/demos/Newsletter-abonnieren.json",
+  "film": "Newsletter-abonnieren.mp4"
+ },
+ {
+  "gruppe": "demo",
+  "name": "Newsletter für Kunden",
+  "ausloeser": "Jeden 1. im Monat",
+  "text": "Jeden Monat wird ein Newsletter-Entwurf vorbereitet, und verschickt wird erst, wenn Sie freigeben.",
+  "datei": "n8n/demos/Newsletter-für-Kunden.json",
+  "film": "Newsletter-für-Kunden.mp4"
+ },
+ {
+  "gruppe": "demo",
+  "name": "Newsletter versenden",
+  "ausloeser": "Zum Versandtermin",
+  "text": "Zum geplanten Termin wird ein Newsletter-Entwurf vorbereitet. Verschickt wird erst, wenn Sie ihn freigeben.",
+  "datei": "n8n/demos/Newsletter-versenden.json",
+  "film": "Newsletter-versenden.mp4"
+ },
+ {
+  "gruppe": "demo",
+  "name": "Nächtliche Datensicherung",
+  "ausloeser": "Täglich um 2:30 Uhr",
+  "text": "Jede Nacht werden die wichtigen Daten des Betriebs von selbst kopiert, und das Ergebnis wird festgehalten.",
+  "datei": "n8n/demos/Nächtliche-Datensicherung.json",
+  "film": "Nächtliche-Datensicherung.mp4"
+ },
+ {
+  "gruppe": "demo",
+  "name": "Rechnung erzeugen und freigeben",
+  "ausloeser": "Auftrag fertig gemeldet",
+  "text": "Wird ein Auftrag fertig, entsteht die passende Rechnung. Verschickt wird sie erst, wenn Sie sie geprüft und freigegeben haben.",
+  "datei": "n8n/demos/Rechnung-erzeugen-und-freigeben.json",
+  "film": "Rechnung-erzeugen-und-freigeben.mp4"
+ },
+ {
+  "gruppe": "demo",
+  "name": "Social-Media-Beiträge posten",
+  "ausloeser": "Neues Foto hochgeladen",
+  "text": "Aus Ihrem neuen Foto und Ihrer Neuigkeit entstehen fertige Beiträge für Instagram und Facebook. Gepostet wird erst nach Ihrer Freigabe.",
+  "datei": "n8n/demos/Social-Media-Beiträge-posten.json",
+  "film": "Social-Media-Beiträge-posten.mp4"
+ },
+ {
+  "gruppe": "demo",
+  "name": "Storno und Gutschrift",
+  "ausloeser": "Sie starten die Stornierung",
+  "text": "Eine Rechnung wird storniert, die Stornorechnung bekommt ihre eigene Nummer. Verschickt wird sie erst, wenn Sie die Gutschrift freigeben.",
+  "datei": "n8n/demos/Storno-und-Gutschrift.json",
+  "film": "Storno-und-Gutschrift.mp4"
+ },
+ {
+  "gruppe": "demo",
+  "name": "Terminanfrage über die Webseite",
+  "ausloeser": "Anfrage über die Webseite",
+  "text": "Anfragen von der Webseite werden geprüft, gespeichert und mit einem Terminvorschlag beantwortet. Der Termin geht erst raus, wenn Sie ihn bestätigen.",
+  "datei": "n8n/demos/Terminanfrage-über-die-Webseite.json",
+  "film": "Terminanfrage-über-die-Webseite.mp4"
+ },
+ {
+  "gruppe": "demo",
+  "name": "Terminbestätigung und Erinnerung",
+  "ausloeser": "Online-Terminbuchung",
+  "text": "Jede Online-Buchung wird geprüft, in den Salonkalender eingetragen und bestätigt. Einen Tag vorher folgt eine Erinnerung an die Kundin.",
+  "datei": "n8n/demos/Terminbestätigung-und-Erinnerung.json",
+  "film": "Terminbestätigung-und-Erinnerung.mp4"
+ },
+ {
+  "gruppe": "demo",
+  "name": "Zahlungseingang",
+  "ausloeser": "Täglich um 7:30 Uhr",
+  "text": "Jeden Morgen werden die neuen Buchungen Ihres Bankkontos abgerufen und den passenden Rechnungen zugeordnet. Bezahlte Rechnungen werden automatisch markiert.",
+  "datei": "n8n/demos/Zahlungseingang.json",
+  "film": "Zahlungseingang.mp4"
+ },
+ {
+  "gruppe": "demo",
+  "name": "Zahlungserinnerung und Mahnung",
+  "ausloeser": "Täglich um 7:35 Uhr",
+  "text": "Überfällige Rechnungen werden jeden Morgen gefunden, der Kunde wird freundlich erinnert. Eine Mahnung geht erst raus, wenn Sie sie freigeben.",
+  "datei": "n8n/demos/Zahlungserinnerung-und-Mahnung.json",
+  "film": "Zahlungserinnerung-und-Mahnung.mp4"
+ },
+ {
+  "gruppe": "make",
+  "name": "Anfragen aus dem Kontaktformular bearbeiten",
+  "ausloeser": "Anfrage vom Kontaktformular",
+  "text": "Eine Anfrage vom Kontaktformular wird in der Kundenliste gespeichert, dazu kommen die freien Termine aus dem Kalender. Eilige Anfragen bekommen noch am selben Tag einen Rückruf, alle anderen einen Angebotsentwurf, den Sie vor dem Versand prüfen.",
+  "datei": "make/Anfragen-aus-dem-Kontaktformular-bearbeiten.blueprint.json",
+  "film": "Anfragen-aus-dem-Kontaktformular-bearbeiten.mp4"
+ },
+ {
+  "gruppe": "make",
+  "name": "Beiträge für soziale Medien erstellen und freigeben",
+  "ausloeser": "Thema für den Beitrag",
+  "text": "Aus einem Thema entstehen ein Textentwurf und ein passendes Bild. Veröffentlicht wird erst nach Ihrer Freigabe. Fehlt das Bild, läuft es ohne Bild weiter und Sie bekommen Bescheid.",
+  "datei": "make/Beiträge-für-soziale-Medien-erstellen-und-freigeben.blueprint.json",
+  "film": "Beiträge-für-soziale-Medien-erstellen-und-freigeben.mp4"
+ },
+ {
+  "gruppe": "make",
+  "name": "Bewertungen beantworten und pflegen",
+  "ausloeser": "Neue Google-Bewertung",
+  "text": "Neue Google-Bewertungen werden eingeordnet. Bei negativen bekommen Sie einen Hinweis, auf alle anderen entsteht ein Antwortentwurf, den Sie prüfen, bevor er veröffentlicht wird.",
+  "datei": "make/Bewertungen-beantworten-und-pflegen.blueprint.json",
+  "film": "Bewertungen-beantworten-und-pflegen.mp4"
+ },
+ {
+  "gruppe": "make",
+  "name": "Eingangsrechnungen für die Buchhaltung vorbereiten",
+  "ausloeser": "Mail mit Rechnung im Postfach",
+  "text": "Der Anhang einer Rechnungsmail wird gelesen, Betrag und Fälligkeit werden erkannt und in der Buchhaltung abgelegt. Die Zahlung wird erst vorgemerkt, wenn Sie sie freigeben.",
+  "datei": "make/Eingangsrechnungen-für-die-Buchhaltung-vorbereiten.blueprint.json",
+  "film": "Eingangsrechnungen-für-die-Buchhaltung-vorbereiten.mp4"
+ },
+ {
+  "gruppe": "make",
+  "name": "Nach dem Termin um eine Bewertung bitten",
+  "ausloeser": "Termin ist erledigt",
+  "text": "Zwei Stunden nach dem Termin wird der Kunde gefragt, wie es war. Zufriedene Kunden bekommen eine Bitte um eine Google-Bewertung, bei Unzufriedenheit melden Sie sich persönlich.",
+  "datei": "make/Nach-dem-Termin-um-eine-Bewertung-bitten.blueprint.json",
+  "film": "Nach-dem-Termin-um-eine-Bewertung-bitten.mp4"
+ },
+ {
+  "gruppe": "make",
+  "name": "Newsletter-Anmeldungen bestätigen lassen",
+  "ausloeser": "Anmeldung auf der Webseite",
+  "text": "Eine Anmeldung von der Webseite wird geprüft und per Bestätigungsmail abgesichert (doppelte Bestätigung). Erst nach dem Klick kommt die Adresse in die Empfängerliste.",
+  "datei": "make/Newsletter-Anmeldungen-bestätigen-lassen.blueprint.json",
+  "film": "Newsletter-Anmeldungen-bestätigen-lassen.mp4"
+ },
+ {
+  "gruppe": "make",
+  "name": "Termine bestätigen und Kunden erinnern",
+  "ausloeser": "Neue Buchung von der Webseite",
+  "text": "Eine Buchung von der Webseite wird der Kundin bestätigt und in Ihren Kalender eingetragen, am Vortag folgt eine Erinnerung. Scheitert der Versand, bekommen Sie Bescheid und rufen kurz an.",
+  "datei": "make/Termine-bestätigen-und-Kunden-erinnern.blueprint.json",
+  "film": "Termine-bestätigen-und-Kunden-erinnern.mp4"
+ }
+]

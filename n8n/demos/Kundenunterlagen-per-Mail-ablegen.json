@@ -1,0 +1,167 @@
+{
+  "name": "Kundenunterlagen per Mail ablegen",
+  "nodes": [
+    {
+      "name": "Kunde antwortet per Mail",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "video-a9951058",
+        "options": {}
+      },
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Mail speichern",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "select pg_sleep(6.93); insert into demo.protokoll (ablauf, schritt, daten) values ('Kundenunterlagen per Mail ablegen', 'Mail speichern', $1::jsonb) returning id",
+        "options": {
+          "queryReplacement": "={{ JSON.stringify($json) }}"
+        }
+      },
+      "position": [
+        260,
+        0
+      ]
+    },
+    {
+      "name": "Anhang speichern",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "select pg_sleep(5.72); insert into demo.protokoll (ablauf, schritt, daten) values ('Kundenunterlagen per Mail ablegen', 'Anhang speichern', $1::jsonb) returning id",
+        "options": {
+          "queryReplacement": "={{ JSON.stringify($json) }}"
+        }
+      },
+      "position": [
+        520,
+        0
+      ]
+    },
+    {
+      "name": "Notiz 450 -175",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Mail und Datei\n### Beides wird zusammen aufbewahrt.",
+        "width": 240,
+        "height": 150,
+        "color": 7
+      },
+      "position": [
+        450,
+        -175
+      ]
+    },
+    {
+      "name": "Dem Projekt zuordnen",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "select pg_sleep(7.24); insert into demo.protokoll (ablauf, schritt, daten) values ('Kundenunterlagen per Mail ablegen', 'Dem Projekt zuordnen', $1::jsonb) returning id",
+        "options": {
+          "queryReplacement": "={{ JSON.stringify($json) }}"
+        }
+      },
+      "position": [
+        780,
+        0
+      ]
+    },
+    {
+      "name": "Hinweis für Sie speichern",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "select pg_sleep(7.89); insert into demo.protokoll (ablauf, schritt, daten) values ('Kundenunterlagen per Mail ablegen', 'Hinweis für Sie speichern', $1::jsonb) returning id",
+        "options": {
+          "queryReplacement": "={{ JSON.stringify($json) }}"
+        }
+      },
+      "position": [
+        1040,
+        0
+      ]
+    },
+    {
+      "name": "Notiz 970 -175",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Sie wissen Bescheid\n### Sie sehen sofort, was neu angekommen ist.",
+        "width": 240,
+        "height": 150,
+        "color": 7
+      },
+      "position": [
+        970,
+        -175
+      ]
+    }
+  ],
+  "connections": {
+    "Kunde antwortet per Mail": {
+      "main": [
+        [
+          {
+            "node": "Mail speichern",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mail speichern": {
+      "main": [
+        [
+          {
+            "node": "Anhang speichern",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anhang speichern": {
+      "main": [
+        [
+          {
+            "node": "Dem Projekt zuordnen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Dem Projekt zuordnen": {
+      "main": [
+        [
+          {
+            "node": "Hinweis für Sie speichern",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Berlin",
+    "saveManualExecutions": true,
+    "saveExecutionProgress": true,
+    "saveDataSuccessExecution": "all",
+    "saveDataErrorExecution": "all"
+  }
+}

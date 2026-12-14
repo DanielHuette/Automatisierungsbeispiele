@@ -1,0 +1,259 @@
+{
+  "name": "Monatsrückblick in Zahlen",
+  "nodes": [
+    {
+      "name": "Monatserster, 7:10 Uhr",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "10 7 1 * *"
+            }
+          ]
+        }
+      },
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Zahlen des Vormonats holen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "await new Promise((resolve) => setTimeout(resolve, 6130));\nreturn [{ json: { ...{\"monat\": \"Oktober 2026\", \"umsatz\": 4280, \"ausgaben\": 612, \"neue_kunden\": 4, \"abos\": 9, \"ki_kosten\": 18.4}, ...($input.first()?.json ?? {}) } }];"
+      },
+      "position": [
+        260,
+        0
+      ]
+    },
+    {
+      "name": "Notiz 190 -175",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Alles auf einmal\n### Die Zahlen des ganzen Vormonats werden gesammelt geholt.",
+        "width": 240,
+        "height": 150,
+        "color": 7
+      },
+      "position": [
+        190,
+        -175
+      ]
+    },
+    {
+      "name": "Mit Vormonat vergleichen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "await new Promise((resolve) => setTimeout(resolve, 8130));\nreturn [{ json: { ...{\"monat\": \"Oktober 2026\", \"umsatz\": 4280, \"ausgaben\": 612, \"neue_kunden\": 4, \"abos\": 9, \"ki_kosten\": 18.4}, ...($input.first()?.json ?? {}) } }];"
+      },
+      "position": [
+        520,
+        0
+      ]
+    },
+    {
+      "name": "Offene Voraussetzungen",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "select pg_sleep(7.62); insert into demo.protokoll (ablauf, schritt, daten) values ('Monatsrückblick in Zahlen', 'Offene Voraussetzungen', $1::jsonb) returning id",
+        "options": {
+          "queryReplacement": "={{ JSON.stringify($json) }}"
+        }
+      },
+      "position": [
+        780,
+        0
+      ]
+    },
+    {
+      "name": "Rückblick schreiben",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "parameters": {
+        "promptType": "define",
+        "text": "Schreiben Sie den Monatsrückblick für Oktober 2026 für den Inhaber von Physiotherapie Beispiel. Zahlen: Umsatz 4280 Euro, Ausgaben 612 Euro, neue Kunden 4, Abos 9, Kosten für künstliche Intelligenz 18.4 Euro. Vergleichen Sie mit dem Vormonat und nennen Sie die offenen Voraussetzungen. Höchstens drei Sätze, sachlich, ohne Einleitung."
+      },
+      "position": [
+        1040,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "name": "Claude (KI-Modell)",
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.3,
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "id",
+          "value": "claude-haiku-5-5"
+        },
+        "options": {
+          "maxTokensToSample": 2000
+        }
+      },
+      "position": [
+        1120,
+        200
+      ]
+    },
+    {
+      "name": "Notiz 1020 -175",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Nur Ihre Zahlen\n### Der Text beruht allein auf den geholten Zahlen.",
+        "width": 240,
+        "height": 150,
+        "color": 7
+      },
+      "position": [
+        1020,
+        -175
+      ]
+    },
+    {
+      "name": "Rückblick per Mail an Sie",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "await new Promise((resolve) => setTimeout(resolve, 15780));\nreturn [{ json: { ...{\"monat\": \"Oktober 2026\", \"umsatz\": 4280, \"ausgaben\": 612, \"neue_kunden\": 4, \"abos\": 9, \"ki_kosten\": 18.4}, ...($input.first()?.json ?? {}) } }];"
+      },
+      "position": [
+        1400,
+        0
+      ]
+    },
+    {
+      "name": "Notiz 1330 -175",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Für Sie bereit\n### Vergleich und offene Punkte stehen direkt in der Mail.",
+        "width": 240,
+        "height": 150,
+        "color": 7
+      },
+      "position": [
+        1330,
+        -175
+      ]
+    },
+    {
+      "name": "Zahlen zentral speichern",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "select pg_sleep(6.44); insert into demo.protokoll (ablauf, schritt, daten) values ('Monatsrückblick in Zahlen', 'Zahlen zentral speichern', $1::jsonb) returning id",
+        "options": {
+          "queryReplacement": "={{ JSON.stringify($json) }}"
+        }
+      },
+      "position": [
+        1660,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Monatserster, 7:10 Uhr": {
+      "main": [
+        [
+          {
+            "node": "Zahlen des Vormonats holen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Zahlen des Vormonats holen": {
+      "main": [
+        [
+          {
+            "node": "Mit Vormonat vergleichen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mit Vormonat vergleichen": {
+      "main": [
+        [
+          {
+            "node": "Offene Voraussetzungen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claude (KI-Modell)": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Rückblick schreiben",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Offene Voraussetzungen": {
+      "main": [
+        [
+          {
+            "node": "Rückblick schreiben",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rückblick schreiben": {
+      "main": [
+        [
+          {
+            "node": "Rückblick per Mail an Sie",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rückblick per Mail an Sie": {
+      "main": [
+        [
+          {
+            "node": "Zahlen zentral speichern",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Berlin",
+    "saveManualExecutions": true,
+    "saveExecutionProgress": true,
+    "saveDataSuccessExecution": "all",
+    "saveDataErrorExecution": "all"
+  }
+}

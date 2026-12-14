@@ -1,0 +1,309 @@
+{
+  "name": "Rechnung erzeugen und freigeben",
+  "nodes": [
+    {
+      "name": "Auftrag fertig gemeldet",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "video-a864ca1b",
+        "options": {}
+      },
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Rechnungsentwurf erstellen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "await new Promise((resolve) => setTimeout(resolve, 8020));\nreturn [{ json: { ...{\"kunde\": \"Physiotherapie Beispiel\", \"netto\": 490, \"ust\": 93.1, \"brutto\": 583.1, \"betreff\": \"Ihre Rechnung\"}, ...($input.first()?.json ?? {}) } }];"
+      },
+      "position": [
+        260,
+        0
+      ]
+    },
+    {
+      "name": "Sie geben die Rechnung frei",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "parameters": {
+        "amount": 8.4,
+        "unit": "seconds"
+      },
+      "position": [
+        520,
+        0
+      ]
+    },
+    {
+      "name": "Notiz 450 -175",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Hier entscheiden Sie\n### Ohne Ihre Freigabe geht nichts raus.",
+        "width": 240,
+        "height": 150,
+        "color": 6
+      },
+      "position": [
+        450,
+        -175
+      ]
+    },
+    {
+      "name": "Nummer festschreiben",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "select pg_sleep(7.92); insert into demo.protokoll (ablauf, schritt, daten) values ('Rechnung erzeugen und freigeben', 'Nummer festschreiben', $1::jsonb) returning id",
+        "options": {
+          "queryReplacement": "={{ JSON.stringify($json) }}"
+        }
+      },
+      "position": [
+        780,
+        0
+      ]
+    },
+    {
+      "name": "Notiz 710 -175",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Erst nach Freigabe\n### Die Nummer wird nicht vorher festgelegt.",
+        "width": 240,
+        "height": 150,
+        "color": 7
+      },
+      "position": [
+        710,
+        -175
+      ]
+    },
+    {
+      "name": "Endgültige Rechnung erzeugen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "await new Promise((resolve) => setTimeout(resolve, 6270));\nreturn [{ json: { ...{\"kunde\": \"Physiotherapie Beispiel\", \"netto\": 490, \"ust\": 93.1, \"brutto\": 583.1, \"betreff\": \"Ihre Rechnung\"}, ...($input.first()?.json ?? {}) } }];"
+      },
+      "position": [
+        1040,
+        0
+      ]
+    },
+    {
+      "name": "Rechnung per Mail senden",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "await new Promise((resolve) => setTimeout(resolve, $runIndex === 0 ? 6160 : 10090));\nif ($runIndex === 0) {\n  throw new Error('Dienst antwortet nicht (Zeitüberschreitung)');\n}\nreturn [{ json: {\"kunde\": \"Physiotherapie Beispiel\", \"netto\": 490, \"ust\": 93.1, \"brutto\": 583.1, \"betreff\": \"Ihre Rechnung\"} }];"
+      },
+      "position": [
+        1300,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 5000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "name": "Nachricht an Sie",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "await new Promise((resolve) => setTimeout(resolve, 7560));\nreturn [{ json: { ...{\"kunde\": \"Physiotherapie Beispiel\", \"netto\": 490, \"ust\": 93.1, \"brutto\": 583.1, \"betreff\": \"Ihre Rechnung\"}, ...($input.first()?.json ?? {}) } }];"
+      },
+      "position": [
+        1170,
+        360
+      ]
+    },
+    {
+      "name": "Sie prüfen das Postfach",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "parameters": {
+        "amount": 8.4,
+        "unit": "seconds"
+      },
+      "position": [
+        1440,
+        360
+      ]
+    },
+    {
+      "name": "Notiz 1100 185",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Absicherung\n### Nach zwei Fehlversuchen bekommen Sie Bescheid.",
+        "width": 240,
+        "height": 150,
+        "color": 7
+      },
+      "position": [
+        1100,
+        185
+      ]
+    },
+    {
+      "name": "Notiz 1370 185",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Hier entscheiden Sie\n### Sie prüfen, dann läuft es weiter.",
+        "width": 240,
+        "height": 150,
+        "color": 6
+      },
+      "position": [
+        1370,
+        185
+      ]
+    },
+    {
+      "name": "Notiz 1230 -175",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Zwei Versuche\n### Antwortet der Dienst nicht: neuer Versuch nach 5 Sekunden.",
+        "width": 240,
+        "height": 150,
+        "color": 7
+      },
+      "position": [
+        1230,
+        -175
+      ]
+    },
+    {
+      "name": "Rechnung archivieren",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "select pg_sleep(5.63); insert into demo.protokoll (ablauf, schritt, daten) values ('Rechnung erzeugen und freigeben', 'Rechnung archivieren', $1::jsonb) returning id",
+        "options": {
+          "queryReplacement": "={{ JSON.stringify($json) }}"
+        }
+      },
+      "position": [
+        1560,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Auftrag fertig gemeldet": {
+      "main": [
+        [
+          {
+            "node": "Rechnungsentwurf erstellen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rechnungsentwurf erstellen": {
+      "main": [
+        [
+          {
+            "node": "Sie geben die Rechnung frei",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sie geben die Rechnung frei": {
+      "main": [
+        [
+          {
+            "node": "Nummer festschreiben",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Nummer festschreiben": {
+      "main": [
+        [
+          {
+            "node": "Endgültige Rechnung erzeugen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rechnung per Mail senden": {
+      "main": [
+        [
+          {
+            "node": "Rechnung archivieren",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Nachricht an Sie",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Nachricht an Sie": {
+      "main": [
+        [
+          {
+            "node": "Sie prüfen das Postfach",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sie prüfen das Postfach": {
+      "main": [
+        [
+          {
+            "node": "Rechnung per Mail senden",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Endgültige Rechnung erzeugen": {
+      "main": [
+        [
+          {
+            "node": "Rechnung per Mail senden",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Berlin",
+    "saveManualExecutions": true,
+    "saveExecutionProgress": true,
+    "saveDataSuccessExecution": "all",
+    "saveDataErrorExecution": "all"
+  }
+}

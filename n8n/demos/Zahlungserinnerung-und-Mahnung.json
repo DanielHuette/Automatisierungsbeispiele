@@ -1,0 +1,287 @@
+{
+  "name": "Zahlungserinnerung und Mahnung",
+  "nodes": [
+    {
+      "name": "Täglich um 7:35 Uhr",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "35 7 * * *"
+            }
+          ]
+        }
+      },
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Offene Rechnungen prüfen",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "select pg_sleep(7.01); insert into demo.protokoll (ablauf, schritt, daten) values ('Zahlungserinnerung und Mahnung', 'Offene Rechnungen prüfen', $1::jsonb) returning id",
+        "options": {
+          "queryReplacement": "={{ JSON.stringify($json) }}"
+        }
+      },
+      "position": [
+        260,
+        0
+      ]
+    },
+    {
+      "name": "Zahlungserinnerung senden",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "await new Promise((resolve) => setTimeout(resolve, $runIndex === 0 ? 6440 : 10890));\nif ($runIndex === 0) {\n  throw new Error('Dienst antwortet nicht (Zeitüberschreitung)');\n}\nreturn [{ json: {\"kunde\": \"Beispiel GmbH\", \"rechnung\": \"RE-2026-0027\", \"tage_ueberfaellig\": 9, \"betreff\": \"Freundliche Zahlungserinnerung\"} }];"
+      },
+      "position": [
+        520,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 5000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "name": "Nachricht an Sie",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "await new Promise((resolve) => setTimeout(resolve, 7030));\nreturn [{ json: { ...{\"kunde\": \"Beispiel GmbH\", \"rechnung\": \"RE-2026-0027\", \"tage_ueberfaellig\": 9, \"betreff\": \"Freundliche Zahlungserinnerung\"}, ...($input.first()?.json ?? {}) } }];"
+      },
+      "position": [
+        390,
+        360
+      ]
+    },
+    {
+      "name": "Sie prüfen das Postfach",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "parameters": {
+        "amount": 8.2,
+        "unit": "seconds"
+      },
+      "position": [
+        660,
+        360
+      ]
+    },
+    {
+      "name": "Notiz 320 185",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Absicherung\n### Nach zwei Fehlversuchen bekommen Sie Bescheid.",
+        "width": 240,
+        "height": 150,
+        "color": 7
+      },
+      "position": [
+        320,
+        185
+      ]
+    },
+    {
+      "name": "Notiz 590 185",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Hier entscheiden Sie\n### Sie prüfen, dann läuft es weiter.",
+        "width": 240,
+        "height": 150,
+        "color": 6
+      },
+      "position": [
+        590,
+        185
+      ]
+    },
+    {
+      "name": "Notiz 450 -175",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Zwei Versuche\n### Antwortet der Dienst nicht: neuer Versuch nach 5 Sekunden.",
+        "width": 240,
+        "height": 150,
+        "color": 7
+      },
+      "position": [
+        450,
+        -175
+      ]
+    },
+    {
+      "name": "Mahnungsentwurf vorbereiten",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "await new Promise((resolve) => setTimeout(resolve, 7810));\nreturn [{ json: { ...{\"kunde\": \"Beispiel GmbH\", \"rechnung\": \"RE-2026-0027\", \"tage_ueberfaellig\": 9, \"betreff\": \"Freundliche Zahlungserinnerung\"}, ...($input.first()?.json ?? {}) } }];"
+      },
+      "position": [
+        780,
+        0
+      ]
+    },
+    {
+      "name": "Notiz 710 -175",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Nur ein Entwurf\n### Die Mahnung geht nicht von allein raus.",
+        "width": 240,
+        "height": 150,
+        "color": 7
+      },
+      "position": [
+        710,
+        -175
+      ]
+    },
+    {
+      "name": "Sie geben die Mahnung frei",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "parameters": {
+        "amount": 7.7,
+        "unit": "seconds"
+      },
+      "position": [
+        1040,
+        0
+      ]
+    },
+    {
+      "name": "Notiz 970 -175",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Hier entscheiden Sie\n### Ohne Ihre Freigabe geht keine Mahnung raus.",
+        "width": 240,
+        "height": 150,
+        "color": 6
+      },
+      "position": [
+        970,
+        -175
+      ]
+    },
+    {
+      "name": "Mahnung per Mail senden",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "await new Promise((resolve) => setTimeout(resolve, 4920));\nreturn [{ json: { ...{\"kunde\": \"Beispiel GmbH\", \"rechnung\": \"RE-2026-0027\", \"tage_ueberfaellig\": 9, \"betreff\": \"Freundliche Zahlungserinnerung\"}, ...($input.first()?.json ?? {}) } }];"
+      },
+      "position": [
+        1300,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Täglich um 7:35 Uhr": {
+      "main": [
+        [
+          {
+            "node": "Offene Rechnungen prüfen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Zahlungserinnerung senden": {
+      "main": [
+        [
+          {
+            "node": "Mahnungsentwurf vorbereiten",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Nachricht an Sie",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Nachricht an Sie": {
+      "main": [
+        [
+          {
+            "node": "Sie prüfen das Postfach",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sie prüfen das Postfach": {
+      "main": [
+        [
+          {
+            "node": "Zahlungserinnerung senden",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Offene Rechnungen prüfen": {
+      "main": [
+        [
+          {
+            "node": "Zahlungserinnerung senden",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mahnungsentwurf vorbereiten": {
+      "main": [
+        [
+          {
+            "node": "Sie geben die Mahnung frei",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sie geben die Mahnung frei": {
+      "main": [
+        [
+          {
+            "node": "Mahnung per Mail senden",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Berlin",
+    "saveManualExecutions": true,
+    "saveExecutionProgress": true,
+    "saveDataSuccessExecution": "all",
+    "saveDataErrorExecution": "all"
+  }
+}

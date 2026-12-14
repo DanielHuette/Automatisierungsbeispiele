@@ -1,0 +1,111 @@
+{
+  "name": "N62 Kosten im Blick",
+  "nodes": [
+    {
+      "name": "Montag 8:05",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "5 8 * * 1"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Verbrauch laden",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "select steuerung.kosten_stand() as stand",
+        "options": {}
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "name": "Bericht erstellen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const { vertraege } = require('repocity-betrieb');\n\nconst stand = $input.first().json.stand;\nconst vertrag = vertraege.ausDatei();\nconst betrag = (cent) => (cent / 100).toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });\n\nconst zeilen = [\n  `Claude-Schnittstelle: ${betrag(stand.ki_woche_cent)} $ in der Woche, ${betrag(stand.ki_monat_cent)} $ im laufenden Monat`,\n  `Ausgaben laut Firmen-App: ${betrag(stand.ausgaben_woche_cent)} €`,\n  `Feste Kosten aus „Verträge und Fristen“: ${betrag(vertraege.monatskostenCent(vertrag))} € im Monat`,\n];\nconst gruende = [];\nif (vertrag.grenzeKiWoche !== null && stand.ki_woche_cent > vertrag.grenzeKiWoche) {\n  gruende.push(`Claude-Schnittstelle ${betrag(stand.ki_woche_cent)} $ liegt über der Grenze von ${betrag(vertrag.grenzeKiWoche)} $.`);\n}\nif (stand.ki_ohne_preis !== '') {\n  gruende.push(`Für ${stand.ki_ohne_preis} ist kein Preis hinterlegt, diese Kosten fehlen im Bericht.`);\n}\n\nconst bericht = {\n  titel: `Kosten der Woche bis ${vertraege.deutsch(vertraege.datum(stand.woche_bis))}`,\n  text: zeilen.join('\\n'),\n  woche: stand.woche_bis,\n};\nif (gruende.length > 0) {\n  bericht.pruefen = {\n    schluessel: `kosten|${stand.woche_bis}`,\n    art: 'kosten',\n    vorgang: 'Kosten prüfen',\n    grund: gruende.join('\\n'),\n    details: { woche_bis: stand.woche_bis },\n  };\n}\nreturn [{ json: bericht }];\n"
+      }
+    },
+    {
+      "name": "Melden",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        660,
+        0
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "select steuerung.kosten_melden($1::jsonb) as stand",
+        "options": {
+          "queryReplacement": "={{ [ JSON.stringify($json) ] }}"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    }
+  ],
+  "connections": {
+    "Montag 8:05": {
+      "main": [
+        [
+          {
+            "node": "Verbrauch laden",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verbrauch laden": {
+      "main": [
+        [
+          {
+            "node": "Bericht erstellen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Bericht erstellen": {
+      "main": [
+        [
+          {
+            "node": "Melden",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Berlin"
+  }
+}

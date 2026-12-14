@@ -1,0 +1,270 @@
+{
+  "name": "Storno und Gutschrift",
+  "nodes": [
+    {
+      "name": "Sie starten die Stornierung",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "parameters": {},
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Stornorechnung erstellen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "await new Promise((resolve) => setTimeout(resolve, 7420));\nreturn [{ json: { ...{\"rechnung\": \"RE-2026-0027\", \"grund\": \"falscher Zeitraum\", \"betreff\": \"Stornorechnung\", \"betrieb\": \"Malerbetrieb Muster GmbH\"}, ...($input.first()?.json ?? {}) } }];"
+      },
+      "position": [
+        260,
+        0
+      ]
+    },
+    {
+      "name": "Notiz 190 -175",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Eigene Nummer\n### Jede Stornorechnung wird einzeln nummeriert.",
+        "width": 240,
+        "height": 150,
+        "color": 7
+      },
+      "position": [
+        190,
+        -175
+      ]
+    },
+    {
+      "name": "Sie geben Gutschrift frei",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "parameters": {
+        "amount": 6.6,
+        "unit": "seconds"
+      },
+      "position": [
+        520,
+        0
+      ]
+    },
+    {
+      "name": "Notiz 450 -175",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Hier entscheiden Sie\n### Ohne Ihre Freigabe geht keine Mail raus.",
+        "width": 240,
+        "height": 150,
+        "color": 6
+      },
+      "position": [
+        450,
+        -175
+      ]
+    },
+    {
+      "name": "Stornorechnung senden",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "await new Promise((resolve) => setTimeout(resolve, $runIndex === 0 ? 5340 : 9520));\nif ($runIndex === 0) {\n  throw new Error('Dienst antwortet nicht (Zeitüberschreitung)');\n}\nreturn [{ json: {\"rechnung\": \"RE-2026-0027\", \"grund\": \"falscher Zeitraum\", \"betreff\": \"Stornorechnung\", \"betrieb\": \"Malerbetrieb Muster GmbH\"} }];"
+      },
+      "position": [
+        780,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 5000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "name": "Nachricht an Sie",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "await new Promise((resolve) => setTimeout(resolve, 7120));\nreturn [{ json: { ...{\"rechnung\": \"RE-2026-0027\", \"grund\": \"falscher Zeitraum\", \"betreff\": \"Stornorechnung\", \"betrieb\": \"Malerbetrieb Muster GmbH\"}, ...($input.first()?.json ?? {}) } }];"
+      },
+      "position": [
+        650,
+        360
+      ]
+    },
+    {
+      "name": "Sie prüfen das Postfach",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "parameters": {
+        "amount": 7.4,
+        "unit": "seconds"
+      },
+      "position": [
+        920,
+        360
+      ]
+    },
+    {
+      "name": "Notiz 580 185",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Absicherung\n### Nach zwei Fehlversuchen bekommen Sie Bescheid.",
+        "width": 240,
+        "height": 150,
+        "color": 7
+      },
+      "position": [
+        580,
+        185
+      ]
+    },
+    {
+      "name": "Notiz 850 185",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Hier entscheiden Sie\n### Sie prüfen, dann läuft es weiter.",
+        "width": 240,
+        "height": 150,
+        "color": 6
+      },
+      "position": [
+        850,
+        185
+      ]
+    },
+    {
+      "name": "Notiz 710 -175",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Zwei Versuche\n### Antwortet der Dienst nicht: neuer Versuch nach 5 Sekunden.",
+        "width": 240,
+        "height": 150,
+        "color": 7
+      },
+      "position": [
+        710,
+        -175
+      ]
+    },
+    {
+      "name": "Im Archiv ablegen",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "select pg_sleep(8.16); insert into demo.protokoll (ablauf, schritt, daten) values ('Storno und Gutschrift', 'Im Archiv ablegen', $1::jsonb) returning id",
+        "options": {
+          "queryReplacement": "={{ JSON.stringify($json) }}"
+        }
+      },
+      "position": [
+        1040,
+        0
+      ]
+    },
+    {
+      "name": "Notiz 970 -175",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Original bleibt\n### Die ursprüngliche Rechnung wird nie überschrieben.",
+        "width": 240,
+        "height": 150,
+        "color": 7
+      },
+      "position": [
+        970,
+        -175
+      ]
+    }
+  ],
+  "connections": {
+    "Sie starten die Stornierung": {
+      "main": [
+        [
+          {
+            "node": "Stornorechnung erstellen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Stornorechnung erstellen": {
+      "main": [
+        [
+          {
+            "node": "Sie geben Gutschrift frei",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Stornorechnung senden": {
+      "main": [
+        [
+          {
+            "node": "Im Archiv ablegen",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Nachricht an Sie",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Nachricht an Sie": {
+      "main": [
+        [
+          {
+            "node": "Sie prüfen das Postfach",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sie prüfen das Postfach": {
+      "main": [
+        [
+          {
+            "node": "Stornorechnung senden",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sie geben Gutschrift frei": {
+      "main": [
+        [
+          {
+            "node": "Stornorechnung senden",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Berlin",
+    "saveManualExecutions": true,
+    "saveExecutionProgress": true,
+    "saveDataSuccessExecution": "all",
+    "saveDataErrorExecution": "all"
+  }
+}

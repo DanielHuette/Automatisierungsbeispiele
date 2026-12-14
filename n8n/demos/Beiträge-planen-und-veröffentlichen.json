@@ -1,0 +1,325 @@
+{
+  "name": "Beiträge planen und veröffentlichen",
+  "nodes": [
+    {
+      "name": "Täglich um 8:30 Uhr",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "30 8 * * *"
+            }
+          ]
+        }
+      },
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Fällige Beiträge holen",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "select pg_sleep(7.37); insert into demo.protokoll (ablauf, schritt, daten) values ('Beiträge planen und veröffentlichen', 'Fällige Beiträge holen', $1::jsonb) returning id",
+        "options": {
+          "queryReplacement": "={{ JSON.stringify($json) }}"
+        }
+      },
+      "position": [
+        260,
+        0
+      ]
+    },
+    {
+      "name": "Beitrag schreiben",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "parameters": {
+        "promptType": "define",
+        "text": "Sie betreuen die Beiträge von Malerbetrieb Muster GmbH auf LinkedIn. Schreiben Sie einen Beitrag für die Kampagne Sichtbarkeit im Winter zum Thema Warum Google-Bewertungen zählen. Sachlich und freundlich, für Kunden gut verständlich. Höchstens drei Sätze, ohne Einleitung."
+      },
+      "position": [
+        520,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "name": "Claude (KI-Modell)",
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.3,
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "id",
+          "value": "claude-haiku-5-5"
+        },
+        "options": {
+          "maxTokensToSample": 2000
+        }
+      },
+      "position": [
+        600,
+        200
+      ]
+    },
+    {
+      "name": "Notiz 500 -175",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## KI-Entwurf\n### Nur ein Vorschlag, noch nichts ist veröffentlicht.",
+        "width": 240,
+        "height": 150,
+        "color": 7
+      },
+      "position": [
+        500,
+        -175
+      ]
+    },
+    {
+      "name": "Sie geben frei",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "parameters": {
+        "amount": 16.1,
+        "unit": "seconds"
+      },
+      "position": [
+        880,
+        0
+      ]
+    },
+    {
+      "name": "Notiz 810 -175",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Hier entscheiden Sie\n### Ohne Ihre Freigabe geht nichts online.",
+        "width": 240,
+        "height": 150,
+        "color": 6
+      },
+      "position": [
+        810,
+        -175
+      ]
+    },
+    {
+      "name": "Auf LinkedIn veröffentlichen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "await new Promise((resolve) => setTimeout(resolve, $runIndex === 0 ? 4480 : 7140));\nif ($runIndex === 0) {\n  throw new Error('Dienst antwortet nicht (Zeitüberschreitung)');\n}\nreturn [{ json: {\"kampagne\": \"Sichtbarkeit im Winter\", \"plattform\": \"LinkedIn\", \"thema\": \"Warum Google-Bewertungen zählen\", \"betrieb\": \"Malerbetrieb Muster GmbH\"} }];"
+      },
+      "position": [
+        1140,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 5000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "name": "Nachricht an Sie",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "await new Promise((resolve) => setTimeout(resolve, 7510));\nreturn [{ json: { ...{\"kampagne\": \"Sichtbarkeit im Winter\", \"plattform\": \"LinkedIn\", \"thema\": \"Warum Google-Bewertungen zählen\", \"betrieb\": \"Malerbetrieb Muster GmbH\"}, ...($input.first()?.json ?? {}) } }];"
+      },
+      "position": [
+        1010,
+        360
+      ]
+    },
+    {
+      "name": "Sie prüfen den Zugang",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "parameters": {
+        "amount": 7.6,
+        "unit": "seconds"
+      },
+      "position": [
+        1280,
+        360
+      ]
+    },
+    {
+      "name": "Notiz 940 185",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Absicherung\n### Nach zwei Fehlversuchen bekommen Sie Bescheid.",
+        "width": 240,
+        "height": 150,
+        "color": 7
+      },
+      "position": [
+        940,
+        185
+      ]
+    },
+    {
+      "name": "Notiz 1210 185",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Hier entscheiden Sie\n### Sie prüfen, dann läuft es weiter.",
+        "width": 240,
+        "height": 150,
+        "color": 6
+      },
+      "position": [
+        1210,
+        185
+      ]
+    },
+    {
+      "name": "Notiz 1070 -175",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Zwei Versuche\n### Antwortet der Dienst nicht: neuer Versuch nach 5 Sekunden.",
+        "width": 240,
+        "height": 150,
+        "color": 7
+      },
+      "position": [
+        1070,
+        -175
+      ]
+    },
+    {
+      "name": "Als veröffentlicht vermerken",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "select pg_sleep(7.55); insert into demo.protokoll (ablauf, schritt, daten) values ('Beiträge planen und veröffentlichen', 'Als veröffentlicht vermerken', $1::jsonb) returning id",
+        "options": {
+          "queryReplacement": "={{ JSON.stringify($json) }}"
+        }
+      },
+      "position": [
+        1400,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Täglich um 8:30 Uhr": {
+      "main": [
+        [
+          {
+            "node": "Fällige Beiträge holen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claude (KI-Modell)": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Beitrag schreiben",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fällige Beiträge holen": {
+      "main": [
+        [
+          {
+            "node": "Beitrag schreiben",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Beitrag schreiben": {
+      "main": [
+        [
+          {
+            "node": "Sie geben frei",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Auf LinkedIn veröffentlichen": {
+      "main": [
+        [
+          {
+            "node": "Als veröffentlicht vermerken",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Nachricht an Sie",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Nachricht an Sie": {
+      "main": [
+        [
+          {
+            "node": "Sie prüfen den Zugang",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sie prüfen den Zugang": {
+      "main": [
+        [
+          {
+            "node": "Auf LinkedIn veröffentlichen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sie geben frei": {
+      "main": [
+        [
+          {
+            "node": "Auf LinkedIn veröffentlichen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Berlin",
+    "saveManualExecutions": true,
+    "saveExecutionProgress": true,
+    "saveDataSuccessExecution": "all",
+    "saveDataErrorExecution": "all"
+  }
+}

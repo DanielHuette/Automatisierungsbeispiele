@@ -1,0 +1,264 @@
+{
+  "name": "Kunden an Termine erinnern",
+  "nodes": [
+    {
+      "name": "Täglich um 8:47 Uhr",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "47 8 * * *"
+            }
+          ]
+        }
+      },
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Termine von morgen holen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "await new Promise((resolve) => setTimeout(resolve, $runIndex === 0 ? 7010 : 6630));\nif ($runIndex === 0) {\n  throw new Error('Dienst antwortet nicht (Zeitüberschreitung)');\n}\nreturn [{ json: {\"name\": \"Jana Beispiel\", \"firma\": \"Physiotherapie Beispiel\", \"mail\": \"jana@physio-beispiel.test\", \"termin\": \"morgen 10:00\", \"betreff\": \"Erinnerung an Ihren Termin morgen\"} }];"
+      },
+      "position": [
+        260,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 5000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "name": "Nachricht an Sie",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "await new Promise((resolve) => setTimeout(resolve, 7360));\nreturn [{ json: { ...{\"name\": \"Jana Beispiel\", \"firma\": \"Physiotherapie Beispiel\", \"mail\": \"jana@physio-beispiel.test\", \"termin\": \"morgen 10:00\", \"betreff\": \"Erinnerung an Ihren Termin morgen\"}, ...($input.first()?.json ?? {}) } }];"
+      },
+      "position": [
+        130,
+        360
+      ]
+    },
+    {
+      "name": "Sie prüfen den Zugang",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "parameters": {
+        "amount": 8.6,
+        "unit": "seconds"
+      },
+      "position": [
+        400,
+        360
+      ]
+    },
+    {
+      "name": "Notiz 60 185",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Absicherung\n### Nach zwei Fehlversuchen bekommen Sie Bescheid.",
+        "width": 240,
+        "height": 150,
+        "color": 7
+      },
+      "position": [
+        60,
+        185
+      ]
+    },
+    {
+      "name": "Notiz 330 185",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Hier entscheiden Sie\n### Sie prüfen, dann läuft es weiter.",
+        "width": 240,
+        "height": 150,
+        "color": 6
+      },
+      "position": [
+        330,
+        185
+      ]
+    },
+    {
+      "name": "Notiz 190 -175",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Zwei Versuche\n### Antwortet der Dienst nicht: neuer Versuch nach 5 Sekunden.",
+        "width": 240,
+        "height": 150,
+        "color": 7
+      },
+      "position": [
+        190,
+        -175
+      ]
+    },
+    {
+      "name": "Erinnerung per Mail senden",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "await new Promise((resolve) => setTimeout(resolve, 7010));\nreturn [{ json: { ...{\"name\": \"Jana Beispiel\", \"firma\": \"Physiotherapie Beispiel\", \"mail\": \"jana@physio-beispiel.test\", \"termin\": \"morgen 10:00\", \"betreff\": \"Erinnerung an Ihren Termin morgen\"}, ...($input.first()?.json ?? {}) } }];"
+      },
+      "position": [
+        520,
+        0
+      ]
+    },
+    {
+      "name": "Erinnerung festhalten",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "select pg_sleep(6.69); insert into demo.protokoll (ablauf, schritt, daten) values ('Kunden an Termine erinnern', 'Erinnerung festhalten', $1::jsonb) returning id",
+        "options": {
+          "queryReplacement": "={{ JSON.stringify($json) }}"
+        }
+      },
+      "position": [
+        780,
+        0
+      ]
+    },
+    {
+      "name": "Notiz 710 -175",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Für Sie gespeichert\n### Die Termine von morgen auf einen Blick.",
+        "width": 240,
+        "height": 150,
+        "color": 7
+      },
+      "position": [
+        710,
+        -175
+      ]
+    },
+    {
+      "name": "Sie behalten den Überblick",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "parameters": {
+        "amount": 6.9,
+        "unit": "seconds"
+      },
+      "position": [
+        1040,
+        0
+      ]
+    },
+    {
+      "name": "Notiz 970 -175",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Hier entscheiden Sie\n### Sie sehen, wer morgen kommt.",
+        "width": 240,
+        "height": 150,
+        "color": 6
+      },
+      "position": [
+        970,
+        -175
+      ]
+    }
+  ],
+  "connections": {
+    "Termine von morgen holen": {
+      "main": [
+        [
+          {
+            "node": "Erinnerung per Mail senden",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Nachricht an Sie",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Nachricht an Sie": {
+      "main": [
+        [
+          {
+            "node": "Sie prüfen den Zugang",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sie prüfen den Zugang": {
+      "main": [
+        [
+          {
+            "node": "Termine von morgen holen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Täglich um 8:47 Uhr": {
+      "main": [
+        [
+          {
+            "node": "Termine von morgen holen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Erinnerung per Mail senden": {
+      "main": [
+        [
+          {
+            "node": "Erinnerung festhalten",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Erinnerung festhalten": {
+      "main": [
+        [
+          {
+            "node": "Sie behalten den Überblick",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Berlin",
+    "saveManualExecutions": true,
+    "saveExecutionProgress": true,
+    "saveDataSuccessExecution": "all",
+    "saveDataErrorExecution": "all"
+  }
+}

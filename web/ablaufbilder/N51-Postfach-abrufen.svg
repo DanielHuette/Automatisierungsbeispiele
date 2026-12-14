@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1354" height="154" viewBox="0 0 1354 154" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" role="img">
+<defs><marker id="pfeil" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8a97b8"/></marker></defs>
+<rect width="100%" height="100%" rx="14" fill="#0a1430"/>
+<path d="M516,77 C546,77 542,77 572,77" fill="none" stroke="#5a6a92" stroke-width="2" marker-end="url(#pfeil)"/>
+<path d="M782,77 C812,77 808,77 838,77" fill="none" stroke="#5a6a92" stroke-width="2" marker-end="url(#pfeil)"/>
+<path d="M1048,77 C1078,77 1074,77 1104,77" fill="none" stroke="#5a6a92" stroke-width="2" marker-end="url(#pfeil)"/>
+<path d="M250,77 C280,77 276,77 306,77" fill="none" stroke="#5a6a92" stroke-width="2" marker-end="url(#pfeil)"/>
+<g transform="translate(40,40)">
+<rect width="210" height="74" rx="10" fill="#0f1d42" stroke="#e6be7a" stroke-width="1.5"/>
+<rect width="6" height="74" rx="3" fill="#e6be7a"/>
+<text x="18" y="21" font-size="12" font-weight="600" fill="#e6be7a" letter-spacing=".05em">AUSLÖSER</text>
+<text x="18" y="43" font-size="16.5" fill="#f4efe6">Täglich 6:41</text>
+</g>
+<g transform="translate(306,40)">
+<rect width="210" height="74" rx="10" fill="#0f1d42" stroke="#7fb3e8" stroke-width="1.5"/>
+<rect width="6" height="74" rx="3" fill="#7fb3e8"/>
+<text x="18" y="21" font-size="12" font-weight="600" fill="#7fb3e8" letter-spacing=".05em">DATENBANK</text>
+<text x="18" y="43" font-size="16.5" fill="#f4efe6">Zugang laden</text>
+</g>
+<g transform="translate(572,40)">
+<rect width="210" height="74" rx="10" fill="#0f1d42" stroke="#a8a39a" stroke-width="1.5"/>
+<rect width="6" height="74" rx="3" fill="#a8a39a"/>
+<text x="18" y="21" font-size="12" font-weight="600" fill="#a8a39a" letter-spacing=".05em">CODE</text>
+<text x="18" y="43" font-size="16.5" fill="#f4efe6">Postfach abrufen</text>
+</g>
+<g transform="translate(838,40)">
+<rect width="210" height="74" rx="10" fill="#0f1d42" stroke="#a8a39a" stroke-width="1.5"/>
+<rect width="6" height="74" rx="3" fill="#a8a39a"/>
+<text x="18" y="21" font-size="12" font-weight="600" fill="#a8a39a" letter-spacing=".05em">CODE</text>
+<text x="18" y="43" font-size="16.5" fill="#f4efe6">Fehler einzeln</text>
+</g>
+<g transform="translate(1104,40)">
+<rect width="210" height="74" rx="10" fill="#0f1d42" stroke="#c4a6d6" stroke-width="1.5"/>
+<rect width="6" height="74" rx="3" fill="#c4a6d6"/>
+<text x="18" y="21" font-size="12" font-weight="600" fill="#c4a6d6" letter-spacing=".05em">UNTERABLAUF</text>
+<text x="18" y="43" font-size="16.5" fill="#f4efe6">In Prüfen eintragen</text>
+</g>
+</svg>

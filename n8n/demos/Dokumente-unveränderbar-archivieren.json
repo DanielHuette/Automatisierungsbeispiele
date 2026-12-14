@@ -1,0 +1,262 @@
+{
+  "name": "Dokumente unveränderbar archivieren",
+  "nodes": [
+    {
+      "name": "Neues Dokument kommt an",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "video-d953cae9",
+        "options": {}
+      },
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Prüfsumme bilden",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "await new Promise((resolve) => setTimeout(resolve, 8570));\nreturn [{ json: { ...{\"dokument\": \"RE-2026-0031.pdf\", \"pruefsumme\": \"7F3A-91C2\", \"aufbewahrung_bis\": \"31.12.2034\", \"betrieb\": \"Malerbetrieb Muster GmbH\"}, ...($input.first()?.json ?? {}) } }];"
+      },
+      "position": [
+        260,
+        0
+      ]
+    },
+    {
+      "name": "Notiz 190 -175",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Fingerabdruck\n### Ändert sich ein Zeichen, passt er nicht mehr.",
+        "width": 240,
+        "height": 150,
+        "color": 7
+      },
+      "position": [
+        190,
+        -175
+      ]
+    },
+    {
+      "name": "Archivspeicher ansprechen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "await new Promise((resolve) => setTimeout(resolve, $runIndex === 0 ? 7170 : 9680));\nif ($runIndex === 0) {\n  throw new Error('Dienst antwortet nicht (Zeitüberschreitung)');\n}\nreturn [{ json: {\"dokument\": \"RE-2026-0031.pdf\", \"pruefsumme\": \"7F3A-91C2\", \"aufbewahrung_bis\": \"31.12.2034\", \"betrieb\": \"Malerbetrieb Muster GmbH\"} }];"
+      },
+      "position": [
+        520,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 5000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "name": "Nachricht an Sie",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "await new Promise((resolve) => setTimeout(resolve, 7130));\nreturn [{ json: { ...{\"dokument\": \"RE-2026-0031.pdf\", \"pruefsumme\": \"7F3A-91C2\", \"aufbewahrung_bis\": \"31.12.2034\", \"betrieb\": \"Malerbetrieb Muster GmbH\"}, ...($input.first()?.json ?? {}) } }];"
+      },
+      "position": [
+        390,
+        360
+      ]
+    },
+    {
+      "name": "Sie prüfen den Zugang",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "parameters": {
+        "amount": 8.7,
+        "unit": "seconds"
+      },
+      "position": [
+        660,
+        360
+      ]
+    },
+    {
+      "name": "Notiz 320 185",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Absicherung\n### Nach zwei Fehlversuchen bekommen Sie Bescheid.",
+        "width": 240,
+        "height": 150,
+        "color": 7
+      },
+      "position": [
+        320,
+        185
+      ]
+    },
+    {
+      "name": "Notiz 590 185",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Hier entscheiden Sie\n### Sie prüfen, dann läuft es weiter.",
+        "width": 240,
+        "height": 150,
+        "color": 6
+      },
+      "position": [
+        590,
+        185
+      ]
+    },
+    {
+      "name": "Notiz 450 -175",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Zwei Versuche\n### Antwortet der Dienst nicht: neuer Versuch nach 5 Sekunden.",
+        "width": 240,
+        "height": 150,
+        "color": 7
+      },
+      "position": [
+        450,
+        -175
+      ]
+    },
+    {
+      "name": "Unveränderbar ablegen",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "select pg_sleep(6.35); insert into demo.protokoll (ablauf, schritt, daten) values ('Dokumente unveränderbar archivieren', 'Unveränderbar ablegen', $1::jsonb) returning id",
+        "options": {
+          "queryReplacement": "={{ JSON.stringify($json) }}"
+        }
+      },
+      "position": [
+        780,
+        0
+      ]
+    },
+    {
+      "name": "Notiz 710 -175",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Fester Ort\n### Wichtige Unterlagen liegen immer am selben Platz.",
+        "width": 240,
+        "height": 150,
+        "color": 7
+      },
+      "position": [
+        710,
+        -175
+      ]
+    },
+    {
+      "name": "Aufbewahrungsende eintragen",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "select pg_sleep(8.01); insert into demo.protokoll (ablauf, schritt, daten) values ('Dokumente unveränderbar archivieren', 'Aufbewahrungsende eintragen', $1::jsonb) returning id",
+        "options": {
+          "queryReplacement": "={{ JSON.stringify($json) }}"
+        }
+      },
+      "position": [
+        1040,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Neues Dokument kommt an": {
+      "main": [
+        [
+          {
+            "node": "Prüfsumme bilden",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Archivspeicher ansprechen": {
+      "main": [
+        [
+          {
+            "node": "Unveränderbar ablegen",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Nachricht an Sie",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Nachricht an Sie": {
+      "main": [
+        [
+          {
+            "node": "Sie prüfen den Zugang",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sie prüfen den Zugang": {
+      "main": [
+        [
+          {
+            "node": "Archivspeicher ansprechen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prüfsumme bilden": {
+      "main": [
+        [
+          {
+            "node": "Archivspeicher ansprechen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Unveränderbar ablegen": {
+      "main": [
+        [
+          {
+            "node": "Aufbewahrungsende eintragen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Berlin",
+    "saveManualExecutions": true,
+    "saveExecutionProgress": true,
+    "saveDataSuccessExecution": "all",
+    "saveDataErrorExecution": "all"
+  }
+}

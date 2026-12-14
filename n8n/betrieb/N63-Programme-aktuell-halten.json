@@ -1,0 +1,83 @@
+{
+  "name": "N63 Programme aktuell halten",
+  "nodes": [
+    {
+      "name": "Monatserster 7:20",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "20 7 1 * *"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Bericht lesen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const { programme } = require('repocity-betrieb');\n\nconst eintrag = programme.eintrag(programme.ausDatei(), new Date());\nreturn eintrag === null ? [] : [{ json: eintrag }];\n"
+      }
+    },
+    {
+      "name": "In Prüfen eintragen",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "select steuerung.einmal_pruefen($1::jsonb) as neu",
+        "options": {
+          "queryReplacement": "={{ [ JSON.stringify($json) ] }}"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    }
+  ],
+  "connections": {
+    "Monatserster 7:20": {
+      "main": [
+        [
+          {
+            "node": "Bericht lesen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Bericht lesen": {
+      "main": [
+        [
+          {
+            "node": "In Prüfen eintragen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Berlin"
+  }
+}

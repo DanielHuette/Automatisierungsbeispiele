@@ -1,0 +1,263 @@
+{
+  "name": "Kunden über Etappen informieren",
+  "nodes": [
+    {
+      "name": "Aufgabe wird abgehakt",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "video-6c4269ac",
+        "options": {}
+      },
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Aufgabe festhalten",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "select pg_sleep(7.44); insert into demo.protokoll (ablauf, schritt, daten) values ('Kunden über Etappen informieren', 'Aufgabe festhalten', $1::jsonb) returning id",
+        "options": {
+          "queryReplacement": "={{ JSON.stringify($json) }}"
+        }
+      },
+      "position": [
+        260,
+        0
+      ]
+    },
+    {
+      "name": "Notiz 190 -175",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Nachvollziehbar\n### Jede erledigte Aufgabe bleibt festgehalten.",
+        "width": 240,
+        "height": 150,
+        "color": 7
+      },
+      "position": [
+        190,
+        -175
+      ]
+    },
+    {
+      "name": "Meldung markiert?",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "await new Promise((resolve) => setTimeout(resolve, 6580));\nreturn [{ json: { ...{\"kunde\": \"Physiotherapie Beispiel\", \"aufgabe\": \"Wissensbasis angelegt\", \"meldung\": \"ja\", \"betreff\": \"Zwischenstand Ihres Chatbots\"}, ...($input.first()?.json ?? {}) } }];"
+      },
+      "position": [
+        520,
+        0
+      ]
+    },
+    {
+      "name": "Notiz 450 -175",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Ihre Markierung\n### Nur markierte Aufgaben lösen eine Mail aus.",
+        "width": 240,
+        "height": 150,
+        "color": 7
+      },
+      "position": [
+        450,
+        -175
+      ]
+    },
+    {
+      "name": "Mail-Text vorbereiten",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "await new Promise((resolve) => setTimeout(resolve, 7260));\nreturn [{ json: { ...{\"kunde\": \"Physiotherapie Beispiel\", \"aufgabe\": \"Wissensbasis angelegt\", \"meldung\": \"ja\", \"betreff\": \"Zwischenstand Ihres Chatbots\"}, ...($input.first()?.json ?? {}) } }];"
+      },
+      "position": [
+        780,
+        0
+      ]
+    },
+    {
+      "name": "Mail an Kunden senden",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "await new Promise((resolve) => setTimeout(resolve, $runIndex === 0 ? 5810 : 7220));\nif ($runIndex === 0) {\n  throw new Error('Dienst antwortet nicht (Zeitüberschreitung)');\n}\nreturn [{ json: {\"kunde\": \"Physiotherapie Beispiel\", \"aufgabe\": \"Wissensbasis angelegt\", \"meldung\": \"ja\", \"betreff\": \"Zwischenstand Ihres Chatbots\"} }];"
+      },
+      "position": [
+        1040,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 5000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "name": "Nachricht an Sie",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "await new Promise((resolve) => setTimeout(resolve, 7210));\nreturn [{ json: { ...{\"kunde\": \"Physiotherapie Beispiel\", \"aufgabe\": \"Wissensbasis angelegt\", \"meldung\": \"ja\", \"betreff\": \"Zwischenstand Ihres Chatbots\"}, ...($input.first()?.json ?? {}) } }];"
+      },
+      "position": [
+        910,
+        360
+      ]
+    },
+    {
+      "name": "Sie prüfen das Postfach",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "parameters": {
+        "amount": 8.6,
+        "unit": "seconds"
+      },
+      "position": [
+        1180,
+        360
+      ]
+    },
+    {
+      "name": "Notiz 840 185",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Absicherung\n### Nach zwei Fehlversuchen bekommen Sie Bescheid.",
+        "width": 240,
+        "height": 150,
+        "color": 7
+      },
+      "position": [
+        840,
+        185
+      ]
+    },
+    {
+      "name": "Notiz 1110 185",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Hier entscheiden Sie\n### Sie prüfen, dann läuft es weiter.",
+        "width": 240,
+        "height": 150,
+        "color": 6
+      },
+      "position": [
+        1110,
+        185
+      ]
+    },
+    {
+      "name": "Notiz 970 -175",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Zwei Versuche\n### Antwortet der Dienst nicht: neuer Versuch nach 5 Sekunden.",
+        "width": 240,
+        "height": 150,
+        "color": 7
+      },
+      "position": [
+        970,
+        -175
+      ]
+    }
+  ],
+  "connections": {
+    "Aufgabe wird abgehakt": {
+      "main": [
+        [
+          {
+            "node": "Aufgabe festhalten",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aufgabe festhalten": {
+      "main": [
+        [
+          {
+            "node": "Meldung markiert?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Meldung markiert?": {
+      "main": [
+        [
+          {
+            "node": "Mail-Text vorbereiten",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mail an Kunden senden": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Nachricht an Sie",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Nachricht an Sie": {
+      "main": [
+        [
+          {
+            "node": "Sie prüfen das Postfach",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sie prüfen das Postfach": {
+      "main": [
+        [
+          {
+            "node": "Mail an Kunden senden",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mail-Text vorbereiten": {
+      "main": [
+        [
+          {
+            "node": "Mail an Kunden senden",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Berlin",
+    "saveManualExecutions": true,
+    "saveExecutionProgress": true,
+    "saveDataSuccessExecution": "all",
+    "saveDataErrorExecution": "all"
+  }
+}

@@ -1,0 +1,161 @@
+{
+  "name": "Behörden- und Steuerfristen im Blick",
+  "nodes": [
+    {
+      "name": "Täglich um 6:57 Uhr",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "57 6 * * *"
+            }
+          ]
+        }
+      },
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Hinterlegte Fristen einlesen",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "select pg_sleep(8.68); insert into demo.protokoll (ablauf, schritt, daten) values ('Behörden- und Steuerfristen im Blick', 'Hinterlegte Fristen einlesen', $1::jsonb) returning id",
+        "options": {
+          "queryReplacement": "={{ JSON.stringify($json) }}"
+        }
+      },
+      "position": [
+        260,
+        0
+      ]
+    },
+    {
+      "name": "Fristen der nächsten 14 Tage",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "await new Promise((resolve) => setTimeout(resolve, 7930));\nreturn [{ json: { ...{\"frist\": \"Umsatzsteuer-Voranmeldung November\", \"bis\": \"10.12.2026\", \"betrieb\": \"Malerbetrieb Muster GmbH\", \"status\": \"offen\"}, ...($input.first()?.json ?? {}) } }];"
+      },
+      "position": [
+        520,
+        0
+      ]
+    },
+    {
+      "name": "Notiz 450 -175",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Zwei Wochen voraus\n### Nur Fristen der nächsten 14 Tage kommen auf die Liste.",
+        "width": 240,
+        "height": 150,
+        "color": 7
+      },
+      "position": [
+        450,
+        -175
+      ]
+    },
+    {
+      "name": "Übersicht bereitlegen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "await new Promise((resolve) => setTimeout(resolve, 7080));\nreturn [{ json: { ...{\"frist\": \"Umsatzsteuer-Voranmeldung November\", \"bis\": \"10.12.2026\", \"betrieb\": \"Malerbetrieb Muster GmbH\", \"status\": \"offen\"}, ...($input.first()?.json ?? {}) } }];"
+      },
+      "position": [
+        780,
+        0
+      ]
+    },
+    {
+      "name": "Sie erledigen und haken ab",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "parameters": {
+        "amount": 7.1,
+        "unit": "seconds"
+      },
+      "position": [
+        1040,
+        0
+      ]
+    },
+    {
+      "name": "Notiz 970 -175",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Hier entscheiden Sie\n### Abgehakt wird nur, was Sie erledigt haben.",
+        "width": 240,
+        "height": 150,
+        "color": 6
+      },
+      "position": [
+        970,
+        -175
+      ]
+    }
+  ],
+  "connections": {
+    "Täglich um 6:57 Uhr": {
+      "main": [
+        [
+          {
+            "node": "Hinterlegte Fristen einlesen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hinterlegte Fristen einlesen": {
+      "main": [
+        [
+          {
+            "node": "Fristen der nächsten 14 Tage",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fristen der nächsten 14 Tage": {
+      "main": [
+        [
+          {
+            "node": "Übersicht bereitlegen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Übersicht bereitlegen": {
+      "main": [
+        [
+          {
+            "node": "Sie erledigen und haken ab",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Berlin",
+    "saveManualExecutions": true,
+    "saveExecutionProgress": true,
+    "saveDataSuccessExecution": "all",
+    "saveDataErrorExecution": "all"
+  }
+}

@@ -1,0 +1,180 @@
+{
+  "name": "Jahresabschluss",
+  "nodes": [
+    {
+      "name": "Zum Jahresende",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 6 31 12 *"
+            }
+          ]
+        }
+      },
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Einnahmen und Ausgaben holen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "await new Promise((resolve) => setTimeout(resolve, 9540));\nreturn [{ json: { ...{\"jahr\": 2026, \"einnahmen\": 41200, \"ausgaben\": 9300, \"abschreibung\": 640, \"betrieb\": \"Physiotherapie Beispiel\"}, ...($input.first()?.json ?? {}) } }];"
+      },
+      "position": [
+        260,
+        0
+      ]
+    },
+    {
+      "name": "Abschreibungen nachschlagen",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "select pg_sleep(7.06); insert into demo.protokoll (ablauf, schritt, daten) values ('Jahresabschluss', 'Abschreibungen nachschlagen', $1::jsonb) returning id",
+        "options": {
+          "queryReplacement": "={{ JSON.stringify($json) }}"
+        }
+      },
+      "position": [
+        520,
+        0
+      ]
+    },
+    {
+      "name": "Notiz 450 -175",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Nichts vergessen\n### Die Werte kommen direkt aus dem Anlagenverzeichnis.",
+        "width": 240,
+        "height": 150,
+        "color": 7
+      },
+      "position": [
+        450,
+        -175
+      ]
+    },
+    {
+      "name": "Überschussrechnung speichern",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "select pg_sleep(7.34); insert into demo.protokoll (ablauf, schritt, daten) values ('Jahresabschluss', 'Überschussrechnung speichern', $1::jsonb) returning id",
+        "options": {
+          "queryReplacement": "={{ JSON.stringify($json) }}"
+        }
+      },
+      "position": [
+        780,
+        0
+      ]
+    },
+    {
+      "name": "Notiz 710 -175",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Fertig gespeichert\n### Die Rechnung für 2026 liegt bereit.",
+        "width": 240,
+        "height": 150,
+        "color": 7
+      },
+      "position": [
+        710,
+        -175
+      ]
+    },
+    {
+      "name": "Sie prüfen und übertragen",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "parameters": {
+        "amount": 6.6,
+        "unit": "seconds"
+      },
+      "position": [
+        1040,
+        0
+      ]
+    },
+    {
+      "name": "Notiz 970 -175",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Hier entscheiden Sie\n### Ohne Ihre Prüfung wird nichts übertragen.",
+        "width": 240,
+        "height": 150,
+        "color": 6
+      },
+      "position": [
+        970,
+        -175
+      ]
+    }
+  ],
+  "connections": {
+    "Zum Jahresende": {
+      "main": [
+        [
+          {
+            "node": "Einnahmen und Ausgaben holen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Einnahmen und Ausgaben holen": {
+      "main": [
+        [
+          {
+            "node": "Abschreibungen nachschlagen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Abschreibungen nachschlagen": {
+      "main": [
+        [
+          {
+            "node": "Überschussrechnung speichern",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Überschussrechnung speichern": {
+      "main": [
+        [
+          {
+            "node": "Sie prüfen und übertragen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Berlin",
+    "saveManualExecutions": true,
+    "saveExecutionProgress": true,
+    "saveDataSuccessExecution": "all",
+    "saveDataErrorExecution": "all"
+  }
+}

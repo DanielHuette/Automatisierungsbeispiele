@@ -1,0 +1,258 @@
+{
+  "name": "Anfrage per Telefon oder vor Ort",
+  "nodes": [
+    {
+      "name": "Sie tragen die Anfrage ein",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "parameters": {},
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Kontakt speichern",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "select pg_sleep(6.85); insert into demo.protokoll (ablauf, schritt, daten) values ('Anfrage per Telefon oder vor Ort', 'Kontakt speichern', $1::jsonb) returning id",
+        "options": {
+          "queryReplacement": "={{ JSON.stringify($json) }}"
+        }
+      },
+      "position": [
+        260,
+        0
+      ]
+    },
+    {
+      "name": "Notiz 190 -175",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Eine feste Stelle\n### Nichts geht in Notizzetteln verloren.",
+        "width": 240,
+        "height": 150,
+        "color": 7
+      },
+      "position": [
+        190,
+        -175
+      ]
+    },
+    {
+      "name": "Anfrage speichern",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "select pg_sleep(5.86); insert into demo.protokoll (ablauf, schritt, daten) values ('Anfrage per Telefon oder vor Ort', 'Anfrage speichern', $1::jsonb) returning id",
+        "options": {
+          "queryReplacement": "={{ JSON.stringify($json) }}"
+        }
+      },
+      "position": [
+        520,
+        0
+      ]
+    },
+    {
+      "name": "Kalendereintrag anlegen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "await new Promise((resolve) => setTimeout(resolve, $runIndex === 0 ? 5490 : 10040));\nif ($runIndex === 0) {\n  throw new Error('Dienst antwortet nicht (Zeitüberschreitung)');\n}\nreturn [{ json: {\"name\": \"Jana Beispiel\", \"firma\": \"Physiotherapie Beispiel\", \"mail\": \"jana@physio-beispiel.test\", \"anliegen\": \"Möchte einen Ersttermin wegen Rückenschmerzen\", \"termin\": \"05.12.2026 14:00\", \"betreff\": \"Ihr Termin bei Physiotherapie Beispiel\"} }];"
+      },
+      "position": [
+        780,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 5000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "name": "Nachricht an Sie",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "await new Promise((resolve) => setTimeout(resolve, 7350));\nreturn [{ json: { ...{\"name\": \"Jana Beispiel\", \"firma\": \"Physiotherapie Beispiel\", \"mail\": \"jana@physio-beispiel.test\", \"anliegen\": \"Möchte einen Ersttermin wegen Rückenschmerzen\", \"termin\": \"05.12.2026 14:00\", \"betreff\": \"Ihr Termin bei Physiotherapie Beispiel\"}, ...($input.first()?.json ?? {}) } }];"
+      },
+      "position": [
+        650,
+        360
+      ]
+    },
+    {
+      "name": "Sie prüfen den Zugang",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "parameters": {
+        "amount": 8.7,
+        "unit": "seconds"
+      },
+      "position": [
+        920,
+        360
+      ]
+    },
+    {
+      "name": "Notiz 580 185",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Absicherung\n### Nach zwei Fehlversuchen bekommen Sie Bescheid.",
+        "width": 240,
+        "height": 150,
+        "color": 7
+      },
+      "position": [
+        580,
+        185
+      ]
+    },
+    {
+      "name": "Notiz 850 185",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Hier entscheiden Sie\n### Sie prüfen, dann läuft es weiter.",
+        "width": 240,
+        "height": 150,
+        "color": 6
+      },
+      "position": [
+        850,
+        185
+      ]
+    },
+    {
+      "name": "Notiz 710 -175",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Zwei Versuche\n### Antwortet der Dienst nicht: neuer Versuch nach 5 Sekunden.",
+        "width": 240,
+        "height": 150,
+        "color": 7
+      },
+      "position": [
+        710,
+        -175
+      ]
+    },
+    {
+      "name": "Terminbestätigung mailen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "await new Promise((resolve) => setTimeout(resolve, 5720));\nreturn [{ json: { ...{\"name\": \"Jana Beispiel\", \"firma\": \"Physiotherapie Beispiel\", \"mail\": \"jana@physio-beispiel.test\", \"anliegen\": \"Möchte einen Ersttermin wegen Rückenschmerzen\", \"termin\": \"05.12.2026 14:00\", \"betreff\": \"Ihr Termin bei Physiotherapie Beispiel\"}, ...($input.first()?.json ?? {}) } }];"
+      },
+      "position": [
+        1040,
+        0
+      ]
+    },
+    {
+      "name": "Notiz 970 -175",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Ohne Extra-Mail\n### Die Bestätigung schreibt niemand von Hand.",
+        "width": 240,
+        "height": 150,
+        "color": 7
+      },
+      "position": [
+        970,
+        -175
+      ]
+    }
+  ],
+  "connections": {
+    "Sie tragen die Anfrage ein": {
+      "main": [
+        [
+          {
+            "node": "Kontakt speichern",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Kontakt speichern": {
+      "main": [
+        [
+          {
+            "node": "Anfrage speichern",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Kalendereintrag anlegen": {
+      "main": [
+        [
+          {
+            "node": "Terminbestätigung mailen",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Nachricht an Sie",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Nachricht an Sie": {
+      "main": [
+        [
+          {
+            "node": "Sie prüfen den Zugang",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sie prüfen den Zugang": {
+      "main": [
+        [
+          {
+            "node": "Kalendereintrag anlegen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anfrage speichern": {
+      "main": [
+        [
+          {
+            "node": "Kalendereintrag anlegen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Berlin",
+    "saveManualExecutions": true,
+    "saveExecutionProgress": true,
+    "saveDataSuccessExecution": "all",
+    "saveDataErrorExecution": "all"
+  }
+}

@@ -1,0 +1,154 @@
+{
+  "name": "Bewertungen beantworten und pflegen",
+  "flow": [
+    {
+      "id": 1,
+      "mapper": {},
+      "module": "gateway:CustomWebHook",
+      "version": 1,
+      "metadata": {
+        "designer": {
+          "x": 16,
+          "y": 0,
+          "name": "Neue Google-Bewertung"
+        }
+      },
+      "parameters": {
+        "hook": null,
+        "maxResults": 1
+      }
+    },
+    {
+      "id": 2,
+      "mapper": null,
+      "module": "builtin:BasicRouter",
+      "version": 1,
+      "metadata": {
+        "designer": {
+          "x": 360,
+          "y": 0,
+          "name": "Positiv oder negativ?"
+        }
+      },
+      "parameters": {},
+      "routes": [
+        {
+          "flow": [
+            {
+              "id": 3,
+              "mapper": {
+                "duration": 18
+              },
+              "module": "util:FunctionSleep",
+              "version": 1,
+              "metadata": {
+                "designer": {
+                  "x": 704,
+                  "y": -279,
+                  "name": "Hinweis an Sie"
+                }
+              },
+              "parameters": {},
+              "filter": {
+                "name": "Negativ",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{1.einordnung}}",
+                      "b": "negativ",
+                      "o": "text:equal"
+                    }
+                  ]
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "flow": [
+            {
+              "id": 4,
+              "mapper": {
+                "duration": 11
+              },
+              "module": "util:FunctionSleep",
+              "version": 1,
+              "metadata": {
+                "designer": {
+                  "x": 704,
+                  "y": 0,
+                  "name": "Antwort entwerfen"
+                }
+              },
+              "parameters": {}
+            },
+            {
+              "id": 5,
+              "mapper": {
+                "duration": 16
+              },
+              "module": "util:FunctionSleep",
+              "version": 1,
+              "metadata": {
+                "designer": {
+                  "x": 1047,
+                  "y": 0,
+                  "name": "Sie prüfen die Antwort"
+                }
+              },
+              "parameters": {}
+            },
+            {
+              "id": 6,
+              "mapper": {
+                "duration": 6
+              },
+              "module": "util:FunctionSleep",
+              "version": 1,
+              "metadata": {
+                "designer": {
+                  "x": 1391,
+                  "y": 0,
+                  "name": "Antwort veröffentlichen"
+                }
+              },
+              "parameters": {},
+              "onerror": [
+                {
+                  "id": 7,
+                  "mapper": {
+                    "duration": 1
+                  },
+                  "module": "util:FunctionSleep",
+                  "version": 1,
+                  "metadata": {
+                    "designer": {
+                      "x": 1735,
+                      "y": 281,
+                      "name": "Nachricht an Sie: nicht veröffentlicht"
+                    }
+                  },
+                  "parameters": {}
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "metadata": {
+    "instant": true,
+    "version": 1,
+    "designer": {
+      "orphans": []
+    }
+  },
+  "scheduling": {
+    "type": "immediately"
+  },
+  "interface": {
+    "input": [],
+    "output": []
+  }
+}

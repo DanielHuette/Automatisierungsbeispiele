@@ -1,0 +1,320 @@
+{
+  "name": "Terminanfrage über die Webseite",
+  "nodes": [
+    {
+      "name": "Anfrage über die Webseite",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "video-5dfa8adf",
+        "options": {}
+      },
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Auf Spam prüfen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "await new Promise((resolve) => setTimeout(resolve, 7410));\nreturn [{ json: { ...{\"name\": \"Jana Beispiel\", \"firma\": \"Physiotherapie Beispiel\", \"mail\": \"jana@physio-beispiel.test\", \"webseite\": \"https://physio-beispiel.test\", \"wunschtermin\": \"03.12.2026 10:00\", \"betreff\": \"Ihr Termin für den Sichtbarkeits-Check\"}, ...($input.first()?.json ?? {}) } }];"
+      },
+      "position": [
+        260,
+        0
+      ]
+    },
+    {
+      "name": "Notiz 190 -175",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Nur echte Anfragen\n### Spam wird aussortiert und nicht weiterverfolgt.",
+        "width": 240,
+        "height": 150,
+        "color": 7
+      },
+      "position": [
+        190,
+        -175
+      ]
+    },
+    {
+      "name": "Kontakt und Anfrage sichern",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "select pg_sleep(9.15); insert into demo.protokoll (ablauf, schritt, daten) values ('Terminanfrage über die Webseite', 'Kontakt und Anfrage sichern', $1::jsonb) returning id",
+        "options": {
+          "queryReplacement": "={{ JSON.stringify($json) }}"
+        }
+      },
+      "position": [
+        520,
+        0
+      ]
+    },
+    {
+      "name": "Zeit 48 Stunden reservieren",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "await new Promise((resolve) => setTimeout(resolve, $runIndex === 0 ? 8220 : 12200));\nif ($runIndex === 0) {\n  throw new Error('Dienst antwortet nicht (Zeitüberschreitung)');\n}\nreturn [{ json: {\"name\": \"Jana Beispiel\", \"firma\": \"Physiotherapie Beispiel\", \"mail\": \"jana@physio-beispiel.test\", \"webseite\": \"https://physio-beispiel.test\", \"wunschtermin\": \"03.12.2026 10:00\", \"betreff\": \"Ihr Termin für den Sichtbarkeits-Check\"} }];"
+      },
+      "position": [
+        780,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 5000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "name": "Nachricht an Sie",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "await new Promise((resolve) => setTimeout(resolve, 7050));\nreturn [{ json: { ...{\"name\": \"Jana Beispiel\", \"firma\": \"Physiotherapie Beispiel\", \"mail\": \"jana@physio-beispiel.test\", \"webseite\": \"https://physio-beispiel.test\", \"wunschtermin\": \"03.12.2026 10:00\", \"betreff\": \"Ihr Termin für den Sichtbarkeits-Check\"}, ...($input.first()?.json ?? {}) } }];"
+      },
+      "position": [
+        650,
+        360
+      ]
+    },
+    {
+      "name": "Sie prüfen den Zugang",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "parameters": {
+        "amount": 8.2,
+        "unit": "seconds"
+      },
+      "position": [
+        920,
+        360
+      ]
+    },
+    {
+      "name": "Notiz 580 185",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Absicherung\n### Nach zwei Fehlversuchen bekommen Sie Bescheid.",
+        "width": 240,
+        "height": 150,
+        "color": 7
+      },
+      "position": [
+        580,
+        185
+      ]
+    },
+    {
+      "name": "Notiz 850 185",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Hier entscheiden Sie\n### Sie prüfen, dann läuft es weiter.",
+        "width": 240,
+        "height": 150,
+        "color": 6
+      },
+      "position": [
+        850,
+        185
+      ]
+    },
+    {
+      "name": "Notiz 710 -175",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Zwei Versuche\n### Antwortet der Dienst nicht: neuer Versuch nach 5 Sekunden.",
+        "width": 240,
+        "height": 150,
+        "color": 7
+      },
+      "position": [
+        710,
+        -175
+      ]
+    },
+    {
+      "name": "Sie bestätigen den Termin",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "parameters": {
+        "amount": 8.1,
+        "unit": "seconds"
+      },
+      "position": [
+        1040,
+        0
+      ]
+    },
+    {
+      "name": "Notiz 970 -175",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Hier entscheiden Sie\n### Ohne Ihre Bestätigung wird keine Mail verschickt.",
+        "width": 240,
+        "height": 150,
+        "color": 6
+      },
+      "position": [
+        970,
+        -175
+      ]
+    },
+    {
+      "name": "Bestätigung per Mail senden",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "await new Promise((resolve) => setTimeout(resolve, 9180));\nreturn [{ json: { ...{\"name\": \"Jana Beispiel\", \"firma\": \"Physiotherapie Beispiel\", \"mail\": \"jana@physio-beispiel.test\", \"webseite\": \"https://physio-beispiel.test\", \"wunschtermin\": \"03.12.2026 10:00\", \"betreff\": \"Ihr Termin für den Sichtbarkeits-Check\"}, ...($input.first()?.json ?? {}) } }];"
+      },
+      "position": [
+        1300,
+        0
+      ]
+    },
+    {
+      "name": "Erinnerung am Vortag planen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "await new Promise((resolve) => setTimeout(resolve, 8140));\nreturn [{ json: { ...{\"name\": \"Jana Beispiel\", \"firma\": \"Physiotherapie Beispiel\", \"mail\": \"jana@physio-beispiel.test\", \"webseite\": \"https://physio-beispiel.test\", \"wunschtermin\": \"03.12.2026 10:00\", \"betreff\": \"Ihr Termin für den Sichtbarkeits-Check\"}, ...($input.first()?.json ?? {}) } }];"
+      },
+      "position": [
+        1560,
+        0
+      ]
+    },
+    {
+      "name": "Notiz 1490 -175",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Kein Termin vergessen\n### Die Erinnerung geht am Vortag automatisch raus.",
+        "width": 240,
+        "height": 150,
+        "color": 7
+      },
+      "position": [
+        1490,
+        -175
+      ]
+    }
+  ],
+  "connections": {
+    "Anfrage über die Webseite": {
+      "main": [
+        [
+          {
+            "node": "Auf Spam prüfen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Auf Spam prüfen": {
+      "main": [
+        [
+          {
+            "node": "Kontakt und Anfrage sichern",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Zeit 48 Stunden reservieren": {
+      "main": [
+        [
+          {
+            "node": "Sie bestätigen den Termin",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Nachricht an Sie",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Nachricht an Sie": {
+      "main": [
+        [
+          {
+            "node": "Sie prüfen den Zugang",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sie prüfen den Zugang": {
+      "main": [
+        [
+          {
+            "node": "Zeit 48 Stunden reservieren",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Kontakt und Anfrage sichern": {
+      "main": [
+        [
+          {
+            "node": "Zeit 48 Stunden reservieren",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sie bestätigen den Termin": {
+      "main": [
+        [
+          {
+            "node": "Bestätigung per Mail senden",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Bestätigung per Mail senden": {
+      "main": [
+        [
+          {
+            "node": "Erinnerung am Vortag planen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Berlin",
+    "saveManualExecutions": true,
+    "saveExecutionProgress": true,
+    "saveDataSuccessExecution": "all",
+    "saveDataErrorExecution": "all"
+  }
+}

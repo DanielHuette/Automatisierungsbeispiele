@@ -1,0 +1,321 @@
+{
+  "name": "Monatsprüfung für Abo-Kunden",
+  "nodes": [
+    {
+      "name": "Täglich um 7:23 Uhr",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "23 7 * * *"
+            }
+          ]
+        }
+      },
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Fällige Prüfungen suchen",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "select pg_sleep(8.73); insert into demo.protokoll (ablauf, schritt, daten) values ('Monatsprüfung für Abo-Kunden', 'Fällige Prüfungen suchen', $1::jsonb) returning id",
+        "options": {
+          "queryReplacement": "={{ JSON.stringify($json) }}"
+        }
+      },
+      "position": [
+        260,
+        0
+      ]
+    },
+    {
+      "name": "Prüfdienst abfragen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "await new Promise((resolve) => setTimeout(resolve, $runIndex === 0 ? 7740 : 8170));\nif ($runIndex === 0) {\n  throw new Error('Dienst antwortet nicht (Zeitüberschreitung)');\n}\nreturn [{ json: {\"firma\": \"Malerbetrieb Muster GmbH\", \"ort\": \"Münster\", \"inhaber\": \"Thomas Muster\", \"mail\": \"info@maler-muster.test\", \"punkte_vorher\": 58, \"punkte_nachher\": 71} }];"
+      },
+      "position": [
+        520,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 5000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "name": "Nachricht an Sie",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "await new Promise((resolve) => setTimeout(resolve, 7510));\nreturn [{ json: { ...{\"firma\": \"Malerbetrieb Muster GmbH\", \"ort\": \"Münster\", \"inhaber\": \"Thomas Muster\", \"mail\": \"info@maler-muster.test\", \"punkte_vorher\": 58, \"punkte_nachher\": 71}, ...($input.first()?.json ?? {}) } }];"
+      },
+      "position": [
+        390,
+        360
+      ]
+    },
+    {
+      "name": "Sie prüfen den Zugang",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "parameters": {
+        "amount": 8.2,
+        "unit": "seconds"
+      },
+      "position": [
+        660,
+        360
+      ]
+    },
+    {
+      "name": "Notiz 320 185",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Absicherung\n### Nach zwei Fehlversuchen bekommen Sie Bescheid.",
+        "width": 240,
+        "height": 150,
+        "color": 7
+      },
+      "position": [
+        320,
+        185
+      ]
+    },
+    {
+      "name": "Notiz 590 185",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Hier entscheiden Sie\n### Sie prüfen, dann läuft es weiter.",
+        "width": 240,
+        "height": 150,
+        "color": 6
+      },
+      "position": [
+        590,
+        185
+      ]
+    },
+    {
+      "name": "Notiz 450 -175",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Zwei Versuche\n### Antwortet der Dienst nicht: neuer Versuch nach 5 Sekunden.",
+        "width": 240,
+        "height": 150,
+        "color": 7
+      },
+      "position": [
+        450,
+        -175
+      ]
+    },
+    {
+      "name": "Vorher-Nachher-Bericht",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "await new Promise((resolve) => setTimeout(resolve, 7590));\nreturn [{ json: { ...{\"firma\": \"Malerbetrieb Muster GmbH\", \"ort\": \"Münster\", \"inhaber\": \"Thomas Muster\", \"mail\": \"info@maler-muster.test\", \"punkte_vorher\": 58, \"punkte_nachher\": 71}, ...($input.first()?.json ?? {}) } }];"
+      },
+      "position": [
+        780,
+        0
+      ]
+    },
+    {
+      "name": "Sie geben frei",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "parameters": {
+        "amount": 5.8,
+        "unit": "seconds"
+      },
+      "position": [
+        1040,
+        0
+      ]
+    },
+    {
+      "name": "Notiz 970 -175",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Hier entscheiden Sie\n### Ohne Ihre Freigabe werden keine Entwürfe vorbereitet.",
+        "width": 240,
+        "height": 150,
+        "color": 6
+      },
+      "position": [
+        970,
+        -175
+      ]
+    },
+    {
+      "name": "Entwürfe vorbereiten",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "parameters": {
+        "promptType": "define",
+        "text": "Sie unterstützen die Monatsprüfung für Malerbetrieb Muster GmbH in Münster. Der Stand hat sich von 58 auf 71 Punkte verändert. Schreiben Sie Entwürfe für Verbesserungen für Thomas Muster. Höchstens drei Sätze, ohne Einleitung."
+      },
+      "position": [
+        1300,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "name": "Claude (KI-Modell)",
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.3,
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "id",
+          "value": "claude-haiku-5-5"
+        },
+        "options": {
+          "maxTokensToSample": 2000
+        }
+      },
+      "position": [
+        1380,
+        200
+      ]
+    },
+    {
+      "name": "Notiz 1280 -175",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## KI-Entwürfe\n### Aus den Werten vorher und nachher.",
+        "width": 240,
+        "height": 150,
+        "color": 7
+      },
+      "position": [
+        1280,
+        -175
+      ]
+    }
+  ],
+  "connections": {
+    "Täglich um 7:23 Uhr": {
+      "main": [
+        [
+          {
+            "node": "Fällige Prüfungen suchen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prüfdienst abfragen": {
+      "main": [
+        [
+          {
+            "node": "Vorher-Nachher-Bericht",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Nachricht an Sie",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Nachricht an Sie": {
+      "main": [
+        [
+          {
+            "node": "Sie prüfen den Zugang",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sie prüfen den Zugang": {
+      "main": [
+        [
+          {
+            "node": "Prüfdienst abfragen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fällige Prüfungen suchen": {
+      "main": [
+        [
+          {
+            "node": "Prüfdienst abfragen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Vorher-Nachher-Bericht": {
+      "main": [
+        [
+          {
+            "node": "Sie geben frei",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claude (KI-Modell)": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Entwürfe vorbereiten",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sie geben frei": {
+      "main": [
+        [
+          {
+            "node": "Entwürfe vorbereiten",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Berlin",
+    "saveManualExecutions": true,
+    "saveExecutionProgress": true,
+    "saveDataSuccessExecution": "all",
+    "saveDataErrorExecution": "all"
+  }
+}

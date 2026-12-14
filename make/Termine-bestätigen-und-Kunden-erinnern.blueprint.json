@@ -1,0 +1,152 @@
+{
+  "name": "Termine bestätigen und Kunden erinnern",
+  "flow": [
+    {
+      "id": 1,
+      "mapper": {},
+      "module": "gateway:CustomWebHook",
+      "version": 1,
+      "metadata": {
+        "designer": {
+          "x": 41,
+          "y": 0,
+          "name": "Neue Buchung von der Webseite"
+        }
+      },
+      "parameters": {
+        "hook": null,
+        "maxResults": 1
+      }
+    },
+    {
+      "id": 2,
+      "mapper": {
+        "url": "https://post.friseur-muster.invalid/bestaetigung",
+        "method": "get",
+        "parseResponse": true
+      },
+      "module": "http:MakeRequest",
+      "version": 4,
+      "metadata": {
+        "designer": {
+          "x": 409,
+          "y": 0,
+          "name": "Bestätigung an die Kundin senden"
+        }
+      },
+      "parameters": {
+        "authenticationType": "noAuth"
+      },
+      "onerror": [
+        {
+          "id": 3,
+          "mapper": {
+            "duration": 12
+          },
+          "module": "util:FunctionSleep",
+          "version": 1,
+          "metadata": {
+            "designer": {
+              "x": 777,
+              "y": 281,
+              "name": "Nachricht an Sie: Versand gescheitert"
+            }
+          },
+          "parameters": {}
+        },
+        {
+          "id": 4,
+          "mapper": {
+            "duration": 7
+          },
+          "module": "util:FunctionSleep",
+          "version": 1,
+          "metadata": {
+            "designer": {
+              "x": 1146,
+              "y": 281,
+              "name": "Sie rufen kurz an"
+            }
+          },
+          "parameters": {}
+        },
+        {
+          "id": 5,
+          "mapper": {},
+          "module": "builtin:Resume",
+          "version": 1,
+          "metadata": {
+            "designer": {
+              "x": 1514,
+              "y": 281,
+              "name": "Termin bleibt bestehen"
+            }
+          },
+          "parameters": {}
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "mapper": {
+        "duration": 9
+      },
+      "module": "util:FunctionSleep",
+      "version": 1,
+      "metadata": {
+        "designer": {
+          "x": 777,
+          "y": 0,
+          "name": "Termin in Ihren Kalender eintragen"
+        }
+      },
+      "parameters": {}
+    },
+    {
+      "id": 7,
+      "mapper": {
+        "duration": 8
+      },
+      "module": "util:FunctionSleep",
+      "version": 1,
+      "metadata": {
+        "designer": {
+          "x": 1146,
+          "y": 0,
+          "name": "Bis zum Vortag warten"
+        }
+      },
+      "parameters": {}
+    },
+    {
+      "id": 8,
+      "mapper": {
+        "duration": 10
+      },
+      "module": "util:FunctionSleep",
+      "version": 1,
+      "metadata": {
+        "designer": {
+          "x": 1514,
+          "y": 0,
+          "name": "Erinnerung am Vortag senden"
+        }
+      },
+      "parameters": {}
+    }
+  ],
+  "metadata": {
+    "instant": true,
+    "version": 1,
+    "designer": {
+      "orphans": []
+    }
+  },
+  "scheduling": {
+    "type": "immediately"
+  },
+  "interface": {
+    "input": [],
+    "output": []
+  }
+}

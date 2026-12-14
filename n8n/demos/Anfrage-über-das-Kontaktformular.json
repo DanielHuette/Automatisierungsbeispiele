@@ -1,0 +1,312 @@
+{
+  "name": "Anfrage über das Kontaktformular",
+  "nodes": [
+    {
+      "name": "Kontaktformular abgeschickt",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "video-17425c76",
+        "options": {}
+      },
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Auf Spam prüfen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "await new Promise((resolve) => setTimeout(resolve, 6620));\nreturn [{ json: { ...{\"name\": \"Jana Beispiel\", \"firma\": \"Physiotherapie Beispiel\", \"mail\": \"jana@physio-beispiel.test\", \"anliegen\": \"Wir möchten mehr Online-Terminbuchungen und bessere Google-Bewertungen.\", \"leistungen\": \"Bewertungsmanagement\", \"betreff\": \"Ihre Anfrage bei Physiotherapie Beispiel\"}, ...($input.first()?.json ?? {}) } }];"
+      },
+      "position": [
+        260,
+        0
+      ]
+    },
+    {
+      "name": "Notiz 190 -175",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Nur echte Anfragen\n### Spam wird hier aussortiert.",
+        "width": 240,
+        "height": 150,
+        "color": 7
+      },
+      "position": [
+        190,
+        -175
+      ]
+    },
+    {
+      "name": "Eingang speichern",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "select pg_sleep(7.48); insert into demo.protokoll (ablauf, schritt, daten) values ('Anfrage über das Kontaktformular', 'Eingang speichern', $1::jsonb) returning id",
+        "options": {
+          "queryReplacement": "={{ JSON.stringify($json) }}"
+        }
+      },
+      "position": [
+        520,
+        0
+      ]
+    },
+    {
+      "name": "Kontakt finden oder anlegen",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "select pg_sleep(6.55); insert into demo.protokoll (ablauf, schritt, daten) values ('Anfrage über das Kontaktformular', 'Kontakt finden oder anlegen', $1::jsonb) returning id",
+        "options": {
+          "queryReplacement": "={{ JSON.stringify($json) }}"
+        }
+      },
+      "position": [
+        780,
+        0
+      ]
+    },
+    {
+      "name": "Notiz 710 -175",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Keine Doppelten\n### Kontakt wird nur neu angelegt, wenn es ihn noch nicht gibt.",
+        "width": 240,
+        "height": 150,
+        "color": 7
+      },
+      "position": [
+        710,
+        -175
+      ]
+    },
+    {
+      "name": "Anfrage anlegen",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "select pg_sleep(7.3); insert into demo.protokoll (ablauf, schritt, daten) values ('Anfrage über das Kontaktformular', 'Anfrage anlegen', $1::jsonb) returning id",
+        "options": {
+          "queryReplacement": "={{ JSON.stringify($json) }}"
+        }
+      },
+      "position": [
+        1040,
+        0
+      ]
+    },
+    {
+      "name": "Eingangsbestätigung senden",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "await new Promise((resolve) => setTimeout(resolve, $runIndex === 0 ? 6460 : 8060));\nif ($runIndex === 0) {\n  throw new Error('Dienst antwortet nicht (Zeitüberschreitung)');\n}\nreturn [{ json: {\"name\": \"Jana Beispiel\", \"firma\": \"Physiotherapie Beispiel\", \"mail\": \"jana@physio-beispiel.test\", \"anliegen\": \"Wir möchten mehr Online-Terminbuchungen und bessere Google-Bewertungen.\", \"leistungen\": \"Bewertungsmanagement\", \"betreff\": \"Ihre Anfrage bei Physiotherapie Beispiel\"} }];"
+      },
+      "position": [
+        1300,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 5000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "name": "Nachricht an Sie",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "await new Promise((resolve) => setTimeout(resolve, 8830));\nreturn [{ json: { ...{\"name\": \"Jana Beispiel\", \"firma\": \"Physiotherapie Beispiel\", \"mail\": \"jana@physio-beispiel.test\", \"anliegen\": \"Wir möchten mehr Online-Terminbuchungen und bessere Google-Bewertungen.\", \"leistungen\": \"Bewertungsmanagement\", \"betreff\": \"Ihre Anfrage bei Physiotherapie Beispiel\"}, ...($input.first()?.json ?? {}) } }];"
+      },
+      "position": [
+        1170,
+        360
+      ]
+    },
+    {
+      "name": "Sie prüfen das Postfach",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "parameters": {
+        "amount": 8.1,
+        "unit": "seconds"
+      },
+      "position": [
+        1440,
+        360
+      ]
+    },
+    {
+      "name": "Notiz 1100 185",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Absicherung\n### Nach zwei Fehlversuchen bekommen Sie Bescheid.",
+        "width": 240,
+        "height": 150,
+        "color": 7
+      },
+      "position": [
+        1100,
+        185
+      ]
+    },
+    {
+      "name": "Notiz 1370 185",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Hier entscheiden Sie\n### Sie prüfen, dann läuft es weiter.",
+        "width": 240,
+        "height": 150,
+        "color": 6
+      },
+      "position": [
+        1370,
+        185
+      ]
+    },
+    {
+      "name": "Notiz 1230 -175",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Zwei Versuche\n### Antwortet der Dienst nicht: neuer Versuch nach 5 Sekunden.",
+        "width": 240,
+        "height": 150,
+        "color": 7
+      },
+      "position": [
+        1230,
+        -175
+      ]
+    },
+    {
+      "name": "Weiter mit dem Angebot",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "await new Promise((resolve) => setTimeout(resolve, 6880));\nreturn [{ json: { ...{\"name\": \"Jana Beispiel\", \"firma\": \"Physiotherapie Beispiel\", \"mail\": \"jana@physio-beispiel.test\", \"anliegen\": \"Wir möchten mehr Online-Terminbuchungen und bessere Google-Bewertungen.\", \"leistungen\": \"Bewertungsmanagement\", \"betreff\": \"Ihre Anfrage bei Physiotherapie Beispiel\"}, ...($input.first()?.json ?? {}) } }];"
+      },
+      "position": [
+        1560,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Kontaktformular abgeschickt": {
+      "main": [
+        [
+          {
+            "node": "Auf Spam prüfen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Auf Spam prüfen": {
+      "main": [
+        [
+          {
+            "node": "Eingang speichern",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Eingang speichern": {
+      "main": [
+        [
+          {
+            "node": "Kontakt finden oder anlegen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Kontakt finden oder anlegen": {
+      "main": [
+        [
+          {
+            "node": "Anfrage anlegen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Eingangsbestätigung senden": {
+      "main": [
+        [
+          {
+            "node": "Weiter mit dem Angebot",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Nachricht an Sie",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Nachricht an Sie": {
+      "main": [
+        [
+          {
+            "node": "Sie prüfen das Postfach",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sie prüfen das Postfach": {
+      "main": [
+        [
+          {
+            "node": "Eingangsbestätigung senden",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anfrage anlegen": {
+      "main": [
+        [
+          {
+            "node": "Eingangsbestätigung senden",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Berlin",
+    "saveManualExecutions": true,
+    "saveExecutionProgress": true,
+    "saveDataSuccessExecution": "all",
+    "saveDataErrorExecution": "all"
+  }
+}

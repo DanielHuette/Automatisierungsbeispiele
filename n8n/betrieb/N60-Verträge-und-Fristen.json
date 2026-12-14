@@ -1,0 +1,83 @@
+{
+  "name": "N60 Verträge und Fristen",
+  "nodes": [
+    {
+      "name": "Täglich 6:53",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "53 6 * * *"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Fälliges ermitteln",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const { vertraege } = require('repocity-betrieb');\n\nreturn vertraege.erinnerungen(vertraege.ausDatei(), vertraege.heute()).map((eintrag) => ({ json: eintrag }));\n"
+      }
+    },
+    {
+      "name": "In Prüfen eintragen",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "select steuerung.einmal_pruefen($1::jsonb) as neu",
+        "options": {
+          "queryReplacement": "={{ [ JSON.stringify($json) ] }}"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    }
+  ],
+  "connections": {
+    "Täglich 6:53": {
+      "main": [
+        [
+          {
+            "node": "Fälliges ermitteln",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fälliges ermitteln": {
+      "main": [
+        [
+          {
+            "node": "In Prüfen eintragen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Berlin"
+  }
+}

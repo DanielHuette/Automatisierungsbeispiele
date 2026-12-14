@@ -1,0 +1,258 @@
+{
+  "name": "Besichtigungstermin mit Erinnerung",
+  "nodes": [
+    {
+      "name": "Terminanfrage kommt herein",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "video-590f5ff3",
+        "options": {}
+      },
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Termin im Kalender eintragen",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "select pg_sleep(5.86); insert into demo.protokoll (ablauf, schritt, daten) values ('Besichtigungstermin mit Erinnerung', 'Termin im Kalender eintragen', $1::jsonb) returning id",
+        "options": {
+          "queryReplacement": "={{ JSON.stringify($json) }}"
+        }
+      },
+      "position": [
+        260,
+        0
+      ]
+    },
+    {
+      "name": "Notiz 190 -175",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Nichts von Hand\n### Kein Abtippen, kein Vergessen.",
+        "width": 240,
+        "height": 150,
+        "color": 7
+      },
+      "position": [
+        190,
+        -175
+      ]
+    },
+    {
+      "name": "Bestätigung per Mail senden",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "await new Promise((resolve) => setTimeout(resolve, $runIndex === 0 ? 5820 : 6550));\nif ($runIndex === 0) {\n  throw new Error('Dienst antwortet nicht (Zeitüberschreitung)');\n}\nreturn [{ json: {\"firma\": \"Malerbetrieb Muster GmbH\", \"ort\": \"Münster\", \"kunde\": \"Familie Beispiel\", \"mail_kunde\": \"familie@beispiel.test\", \"termin\": \"Mo 15.12. 16:00\", \"betreff\": \"Besichtigungstermin bestätigt\"} }];"
+      },
+      "position": [
+        520,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 5000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "name": "Nachricht an Sie",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "await new Promise((resolve) => setTimeout(resolve, 7550));\nreturn [{ json: { ...{\"firma\": \"Malerbetrieb Muster GmbH\", \"ort\": \"Münster\", \"kunde\": \"Familie Beispiel\", \"mail_kunde\": \"familie@beispiel.test\", \"termin\": \"Mo 15.12. 16:00\", \"betreff\": \"Besichtigungstermin bestätigt\"}, ...($input.first()?.json ?? {}) } }];"
+      },
+      "position": [
+        390,
+        360
+      ]
+    },
+    {
+      "name": "Sie prüfen den Zugang",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "parameters": {
+        "amount": 8.6,
+        "unit": "seconds"
+      },
+      "position": [
+        660,
+        360
+      ]
+    },
+    {
+      "name": "Notiz 320 185",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Absicherung\n### Nach zwei Fehlversuchen bekommen Sie Bescheid.",
+        "width": 240,
+        "height": 150,
+        "color": 7
+      },
+      "position": [
+        320,
+        185
+      ]
+    },
+    {
+      "name": "Notiz 590 185",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Hier entscheiden Sie\n### Sie prüfen, dann läuft es weiter.",
+        "width": 240,
+        "height": 150,
+        "color": 6
+      },
+      "position": [
+        590,
+        185
+      ]
+    },
+    {
+      "name": "Notiz 450 -175",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Zwei Versuche\n### Antwortet der Dienst nicht: neuer Versuch nach 5 Sekunden.",
+        "width": 240,
+        "height": 150,
+        "color": 7
+      },
+      "position": [
+        450,
+        -175
+      ]
+    },
+    {
+      "name": "Auf den Vortag warten",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "await new Promise((resolve) => setTimeout(resolve, 5550));\nreturn [{ json: { ...{\"firma\": \"Malerbetrieb Muster GmbH\", \"ort\": \"Münster\", \"kunde\": \"Familie Beispiel\", \"mail_kunde\": \"familie@beispiel.test\", \"termin\": \"Mo 15.12. 16:00\", \"betreff\": \"Besichtigungstermin bestätigt\"}, ...($input.first()?.json ?? {}) } }];"
+      },
+      "position": [
+        780,
+        0
+      ]
+    },
+    {
+      "name": "Notiz 710 -175",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Erinnerung am Vortag\n### So geht der Termin weniger leicht verloren.",
+        "width": 240,
+        "height": 150,
+        "color": 7
+      },
+      "position": [
+        710,
+        -175
+      ]
+    },
+    {
+      "name": "Erinnerung per Mail senden",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "await new Promise((resolve) => setTimeout(resolve, 6520));\nreturn [{ json: { ...{\"firma\": \"Malerbetrieb Muster GmbH\", \"ort\": \"Münster\", \"kunde\": \"Familie Beispiel\", \"mail_kunde\": \"familie@beispiel.test\", \"termin\": \"Mo 15.12. 16:00\", \"betreff\": \"Besichtigungstermin bestätigt\"}, ...($input.first()?.json ?? {}) } }];"
+      },
+      "position": [
+        1040,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Terminanfrage kommt herein": {
+      "main": [
+        [
+          {
+            "node": "Termin im Kalender eintragen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Bestätigung per Mail senden": {
+      "main": [
+        [
+          {
+            "node": "Auf den Vortag warten",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Nachricht an Sie",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Nachricht an Sie": {
+      "main": [
+        [
+          {
+            "node": "Sie prüfen den Zugang",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sie prüfen den Zugang": {
+      "main": [
+        [
+          {
+            "node": "Bestätigung per Mail senden",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Termin im Kalender eintragen": {
+      "main": [
+        [
+          {
+            "node": "Bestätigung per Mail senden",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Auf den Vortag warten": {
+      "main": [
+        [
+          {
+            "node": "Erinnerung per Mail senden",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Berlin",
+    "saveManualExecutions": true,
+    "saveExecutionProgress": true,
+    "saveDataSuccessExecution": "all",
+    "saveDataErrorExecution": "all"
+  }
+}

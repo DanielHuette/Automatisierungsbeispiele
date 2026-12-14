@@ -1,0 +1,141 @@
+{
+  "name": "N51 Postfach abrufen",
+  "nodes": [
+    {
+      "name": "Täglich 6:41",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "41 * * * *"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Zugang laden",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "select postausgang.postfach() as zugang",
+        "options": {}
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "name": "Postfach abrufen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const postfach = require('repocity-postfach');\nconst z = $input.first().json.zugang;\nconst bericht = await postfach.abrufen({ host: z.host, port: Number(z.port), secure: Number(z.port) === 993,\n  address: z.address, password: z.password, url: z.url, key: z.key, trusted: z.trusted });\nreturn [{ json: bericht }];"
+      }
+    },
+    {
+      "name": "Fehler einzeln",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const bericht = $input.first().json;\nreturn bericht.errors.map((fehler) => ({ json: {\n  art: 'fehler',\n  vorgang: 'Postfach abrufen',\n  grund: fehler,\n  details: { importiert: bericht.imported, neu_geparkt: bericht.parked },\n} }));"
+      }
+    },
+    {
+      "name": "In Prüfen eintragen",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        880,
+        0
+      ],
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "value": "U04PruefenEintr",
+          "mode": "id"
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Zugang laden": {
+      "main": [
+        [
+          {
+            "node": "Postfach abrufen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Postfach abrufen": {
+      "main": [
+        [
+          {
+            "node": "Fehler einzeln",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fehler einzeln": {
+      "main": [
+        [
+          {
+            "node": "In Prüfen eintragen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Täglich 6:41": {
+      "main": [
+        [
+          {
+            "node": "Zugang laden",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Berlin",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "none",
+    "saveManualExecutions": false,
+    "saveExecutionProgress": false
+  }
+}

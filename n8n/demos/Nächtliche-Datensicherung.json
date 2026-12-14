@@ -1,0 +1,198 @@
+{
+  "name": "Nächtliche Datensicherung",
+  "nodes": [
+    {
+      "name": "Täglich um 2:30 Uhr",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "30 2 * * *"
+            }
+          ]
+        }
+      },
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Datenbank sichern",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "await new Promise((resolve) => setTimeout(resolve, 7430));\nreturn [{ json: { ...{\"betrieb\": \"Malerbetrieb Muster GmbH\", \"datenbank_mb\": 412, \"dateien_anzahl\": 1880, \"vollstaendig\": \"ja\"}, ...($input.first()?.json ?? {}) } }];"
+      },
+      "position": [
+        260,
+        0
+      ]
+    },
+    {
+      "name": "Notiz 190 -175",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Jede Nacht\n### Ohne dass jemand daran denken muss.",
+        "width": 240,
+        "height": 150,
+        "color": 7
+      },
+      "position": [
+        190,
+        -175
+      ]
+    },
+    {
+      "name": "Dateiablage sichern",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "await new Promise((resolve) => setTimeout(resolve, 6340));\nreturn [{ json: { ...{\"betrieb\": \"Malerbetrieb Muster GmbH\", \"datenbank_mb\": 412, \"dateien_anzahl\": 1880, \"vollstaendig\": \"ja\"}, ...($input.first()?.json ?? {}) } }];"
+      },
+      "position": [
+        520,
+        0
+      ]
+    },
+    {
+      "name": "Ihre Abläufe sichern",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "await new Promise((resolve) => setTimeout(resolve, 6950));\nreturn [{ json: { ...{\"betrieb\": \"Malerbetrieb Muster GmbH\", \"datenbank_mb\": 412, \"dateien_anzahl\": 1880, \"vollstaendig\": \"ja\"}, ...($input.first()?.json ?? {}) } }];"
+      },
+      "position": [
+        780,
+        0
+      ]
+    },
+    {
+      "name": "Auf Vollständigkeit prüfen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "await new Promise((resolve) => setTimeout(resolve, 5500));\nreturn [{ json: { ...{\"betrieb\": \"Malerbetrieb Muster GmbH\", \"datenbank_mb\": 412, \"dateien_anzahl\": 1880, \"vollstaendig\": \"ja\"}, ...($input.first()?.json ?? {}) } }];"
+      },
+      "position": [
+        1040,
+        0
+      ]
+    },
+    {
+      "name": "Notiz 970 -175",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Kontrolle\n### Es wird geprüft, ob alles dabei ist.",
+        "width": 240,
+        "height": 150,
+        "color": 7
+      },
+      "position": [
+        970,
+        -175
+      ]
+    },
+    {
+      "name": "Ergebnis festhalten",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "select pg_sleep(7.1); insert into demo.protokoll (ablauf, schritt, daten) values ('Nächtliche Datensicherung', 'Ergebnis festhalten', $1::jsonb) returning id",
+        "options": {
+          "queryReplacement": "={{ JSON.stringify($json) }}"
+        }
+      },
+      "position": [
+        1300,
+        0
+      ]
+    },
+    {
+      "name": "Notiz 1230 -175",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Zum Nachsehen\n### Später sehen Sie, ob die Sicherung vollständig war.",
+        "width": 240,
+        "height": 150,
+        "color": 7
+      },
+      "position": [
+        1230,
+        -175
+      ]
+    }
+  ],
+  "connections": {
+    "Täglich um 2:30 Uhr": {
+      "main": [
+        [
+          {
+            "node": "Datenbank sichern",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Datenbank sichern": {
+      "main": [
+        [
+          {
+            "node": "Dateiablage sichern",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Dateiablage sichern": {
+      "main": [
+        [
+          {
+            "node": "Ihre Abläufe sichern",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ihre Abläufe sichern": {
+      "main": [
+        [
+          {
+            "node": "Auf Vollständigkeit prüfen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Auf Vollständigkeit prüfen": {
+      "main": [
+        [
+          {
+            "node": "Ergebnis festhalten",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Berlin",
+    "saveManualExecutions": true,
+    "saveExecutionProgress": true,
+    "saveDataSuccessExecution": "all",
+    "saveDataErrorExecution": "all"
+  }
+}

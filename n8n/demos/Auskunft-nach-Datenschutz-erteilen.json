@@ -1,0 +1,307 @@
+{
+  "name": "Auskunft nach Datenschutz erteilen",
+  "nodes": [
+    {
+      "name": "Auskunfts-Mail kommt an",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "video-0b398730",
+        "options": {}
+      },
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Anfrage speichern",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "select pg_sleep(7.44); insert into demo.protokoll (ablauf, schritt, daten) values ('Auskunft nach Datenschutz erteilen', 'Anfrage speichern', $1::jsonb) returning id",
+        "options": {
+          "queryReplacement": "={{ JSON.stringify($json) }}"
+        }
+      },
+      "position": [
+        260,
+        0
+      ]
+    },
+    {
+      "name": "Notiz 190 -175",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Frist von Anfang an\n### Ein Monat ab Eingang der Anfrage, sofort notiert.",
+        "width": 240,
+        "height": 150,
+        "color": 7
+      },
+      "position": [
+        190,
+        -175
+      ]
+    },
+    {
+      "name": "Sie prüfen die Identität",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "parameters": {
+        "amount": 7.7,
+        "unit": "seconds"
+      },
+      "position": [
+        520,
+        0
+      ]
+    },
+    {
+      "name": "Notiz 450 -175",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Hier entscheiden Sie\n### Ohne bestätigte Identität geht keine Auskunft raus.",
+        "width": 240,
+        "height": 150,
+        "color": 6
+      },
+      "position": [
+        450,
+        -175
+      ]
+    },
+    {
+      "name": "Daten zur Person sammeln",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "select pg_sleep(6.11); insert into demo.protokoll (ablauf, schritt, daten) values ('Auskunft nach Datenschutz erteilen', 'Daten zur Person sammeln', $1::jsonb) returning id",
+        "options": {
+          "queryReplacement": "={{ JSON.stringify($json) }}"
+        }
+      },
+      "position": [
+        780,
+        0
+      ]
+    },
+    {
+      "name": "Sie geben die Antwort frei",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "parameters": {
+        "amount": 8,
+        "unit": "seconds"
+      },
+      "position": [
+        1040,
+        0
+      ]
+    },
+    {
+      "name": "Notiz 970 -175",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Hier entscheiden Sie\n### Ohne Ihre Freigabe wird nichts verschickt.",
+        "width": 240,
+        "height": 150,
+        "color": 6
+      },
+      "position": [
+        970,
+        -175
+      ]
+    },
+    {
+      "name": "Auskunft per Mail senden",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "await new Promise((resolve) => setTimeout(resolve, $runIndex === 0 ? 5100 : 6700));\nif ($runIndex === 0) {\n  throw new Error('Dienst antwortet nicht (Zeitüberschreitung)');\n}\nreturn [{ json: {\"person\": \"Max Beispiel\", \"mail\": \"max@beispiel.test\", \"identitaet_ok\": \"ja\", \"betreff\": \"Ihre Datenauskunft\", \"betrieb\": \"Physiotherapie Beispiel\"} }];"
+      },
+      "position": [
+        1300,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 5000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "name": "Nachricht an Sie",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "await new Promise((resolve) => setTimeout(resolve, 7490));\nreturn [{ json: { ...{\"person\": \"Max Beispiel\", \"mail\": \"max@beispiel.test\", \"identitaet_ok\": \"ja\", \"betreff\": \"Ihre Datenauskunft\", \"betrieb\": \"Physiotherapie Beispiel\"}, ...($input.first()?.json ?? {}) } }];"
+      },
+      "position": [
+        1170,
+        360
+      ]
+    },
+    {
+      "name": "Sie prüfen den Mailzugang",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "parameters": {
+        "amount": 8.5,
+        "unit": "seconds"
+      },
+      "position": [
+        1440,
+        360
+      ]
+    },
+    {
+      "name": "Notiz 1100 185",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Absicherung\n### Nach zwei Fehlversuchen bekommen Sie Bescheid.",
+        "width": 240,
+        "height": 150,
+        "color": 7
+      },
+      "position": [
+        1100,
+        185
+      ]
+    },
+    {
+      "name": "Notiz 1370 185",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Hier entscheiden Sie\n### Sie prüfen, dann läuft es weiter.",
+        "width": 240,
+        "height": 150,
+        "color": 6
+      },
+      "position": [
+        1370,
+        185
+      ]
+    },
+    {
+      "name": "Notiz 1230 -175",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Zwei Versuche\n### Antwortet der Dienst nicht: neuer Versuch nach 5 Sekunden.",
+        "width": 240,
+        "height": 150,
+        "color": 7
+      },
+      "position": [
+        1230,
+        -175
+      ]
+    }
+  ],
+  "connections": {
+    "Auskunfts-Mail kommt an": {
+      "main": [
+        [
+          {
+            "node": "Anfrage speichern",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anfrage speichern": {
+      "main": [
+        [
+          {
+            "node": "Sie prüfen die Identität",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sie prüfen die Identität": {
+      "main": [
+        [
+          {
+            "node": "Daten zur Person sammeln",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Daten zur Person sammeln": {
+      "main": [
+        [
+          {
+            "node": "Sie geben die Antwort frei",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Auskunft per Mail senden": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Nachricht an Sie",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Nachricht an Sie": {
+      "main": [
+        [
+          {
+            "node": "Sie prüfen den Mailzugang",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sie prüfen den Mailzugang": {
+      "main": [
+        [
+          {
+            "node": "Auskunft per Mail senden",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sie geben die Antwort frei": {
+      "main": [
+        [
+          {
+            "node": "Auskunft per Mail senden",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Berlin",
+    "saveManualExecutions": true,
+    "saveExecutionProgress": true,
+    "saveDataSuccessExecution": "all",
+    "saveDataErrorExecution": "all"
+  }
+}

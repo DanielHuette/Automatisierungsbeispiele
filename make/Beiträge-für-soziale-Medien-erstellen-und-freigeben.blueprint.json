@@ -1,0 +1,136 @@
+{
+  "name": "Beiträge für soziale Medien erstellen und freigeben",
+  "flow": [
+    {
+      "id": 1,
+      "mapper": {},
+      "module": "gateway:CustomWebHook",
+      "version": 1,
+      "metadata": {
+        "designer": {
+          "x": 41,
+          "y": 0,
+          "name": "Thema für den Beitrag"
+        }
+      },
+      "parameters": {
+        "hook": null,
+        "maxResults": 1
+      }
+    },
+    {
+      "id": 2,
+      "mapper": {
+        "duration": 6
+      },
+      "module": "util:FunctionSleep",
+      "version": 1,
+      "metadata": {
+        "designer": {
+          "x": 409,
+          "y": 0,
+          "name": "Text entwerfen"
+        }
+      },
+      "parameters": {}
+    },
+    {
+      "id": 3,
+      "mapper": {
+        "url": "https://bilder.blumenladen-muster.invalid/erstellen",
+        "method": "get",
+        "parseResponse": true
+      },
+      "module": "http:MakeRequest",
+      "version": 4,
+      "metadata": {
+        "designer": {
+          "x": 777,
+          "y": 0,
+          "name": "Passendes Bild erstellen"
+        }
+      },
+      "parameters": {
+        "authenticationType": "noAuth"
+      },
+      "onerror": [
+        {
+          "id": 4,
+          "mapper": {
+            "duration": 11
+          },
+          "module": "util:FunctionSleep",
+          "version": 1,
+          "metadata": {
+            "designer": {
+              "x": 1146,
+              "y": 281,
+              "name": "Nachricht an Sie: Bild fehlt"
+            }
+          },
+          "parameters": {}
+        },
+        {
+          "id": 5,
+          "mapper": {},
+          "module": "builtin:Resume",
+          "version": 1,
+          "metadata": {
+            "designer": {
+              "x": 1514,
+              "y": 281,
+              "name": "Ohne Bild weitermachen"
+            }
+          },
+          "parameters": {}
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "mapper": {
+        "duration": 10
+      },
+      "module": "util:FunctionSleep",
+      "version": 1,
+      "metadata": {
+        "designer": {
+          "x": 1146,
+          "y": 0,
+          "name": "Sie prüfen und geben frei"
+        }
+      },
+      "parameters": {}
+    },
+    {
+      "id": 7,
+      "mapper": {
+        "duration": 7
+      },
+      "module": "util:FunctionSleep",
+      "version": 1,
+      "metadata": {
+        "designer": {
+          "x": 1514,
+          "y": 0,
+          "name": "Beitrag veröffentlichen"
+        }
+      },
+      "parameters": {}
+    }
+  ],
+  "metadata": {
+    "instant": true,
+    "version": 1,
+    "designer": {
+      "orphans": []
+    }
+  },
+  "scheduling": {
+    "type": "immediately"
+  },
+  "interface": {
+    "input": [],
+    "output": []
+  }
+}

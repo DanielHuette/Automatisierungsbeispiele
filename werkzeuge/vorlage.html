@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Automatisierungsbeispiele: n8n, Make und KI-Agent | RepoCity</title>
+<meta name="description" content="{{ANZAHL}} Automatisierungen von RepoCity: n8n-Abläufe aus dem eigenen Betrieb, n8n-Demos mit Erklärfilm, Make-Szenarien und der KI-Agent Rivet. Mit Ablaufbild und Ablaufdatei.">
+<link rel="canonical" href="https://automatisierung.repocity.io/">
+<meta property="og:title" content="Automatisierungsbeispiele von RepoCity">
+<meta property="og:description" content="n8n-Abläufe aus dem Betrieb, n8n-Demos mit Erklärfilm, Make-Szenarien und ein KI-Agent.">
+<meta property="og:url" content="https://automatisierung.repocity.io/">
+<meta property="og:type" content="website">
+<link rel="icon" href="bilder/repocity-emblem.webp" type="image/webp">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="schrift/archivo-latin-800-normal.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="schrift/archivo-latin-400-normal.woff2">
+<style>
+@font-face { font-family: Syncopate; font-weight: 700; font-display: swap; src: url(schrift/syncopate-latin-700-normal.woff2) format("woff2"); }
+@font-face { font-family: Archivo; font-weight: 400; font-display: swap; src: url(schrift/archivo-latin-400-normal.woff2) format("woff2"); }
+@font-face { font-family: Archivo; font-weight: 600; font-display: swap; src: url(schrift/archivo-latin-600-normal.woff2) format("woff2"); }
+@font-face { font-family: Archivo; font-weight: 800; font-display: swap; src: url(schrift/archivo-latin-800-normal.woff2) format("woff2"); }
+:root {
+  --nacht: #070c1c; --tief: #0a1430; --flaeche: #0f1d42; --linie: #22325c;
+  --gold: #d6ae6c; --gold-hell: #f0cf87; --text: #f4efe6; --leise: #c3bdb1;
+  --rand: clamp(20px, 5vw, 64px); --breite: 82rem;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 84px; -webkit-text-size-adjust: 100%; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body { margin: 0; background: var(--nacht); color: var(--text); font: 400 1.0625rem/1.6 Archivo, system-ui, sans-serif; }
+a { color: var(--gold-hell); }
+a:focus-visible, button:focus-visible, summary:focus-visible, video:focus-visible { outline: 3px solid var(--gold-hell); outline-offset: 3px; }
+.zum-inhalt { position: absolute; left: -9999px; top: 8px; background: var(--gold-hell); color: #1d1408; padding: 10px 16px; border-radius: 8px; z-index: 100; font-weight: 600; }
+.zum-inhalt:focus { left: 12px; }
+header { position: sticky; top: 0; z-index: 50; background: rgba(7, 12, 28, .92); backdrop-filter: blur(10px); border-bottom: 1px solid var(--linie); }
+.leiste { max-width: var(--breite); margin: 0 auto; padding: 10px var(--rand); display: flex; flex-wrap: wrap; align-items: center; gap: 10px 28px; min-height: 64px; }
+.marke { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+.marke img:first-child { width: 38px; height: 38px; }
+.marke .wort { height: 22px; width: auto; }
+.metall { font: 700 .82rem/1 Syncopate, Archivo, sans-serif; letter-spacing: .06em; text-transform: uppercase; background: linear-gradient(180deg, #f8ead0, #ecd3ac 30%, #d2b58d 55%, #8a6942); -webkit-background-clip: text; background-clip: text; color: transparent; }
+nav ul { list-style: none; margin: 0 0 0 auto; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 22px; }
+nav a { color: var(--text); text-decoration: none; font-weight: 600; font-size: .95rem; padding: 6px 0; border-bottom: 2px solid transparent; }
+nav a:hover { border-bottom-color: var(--gold); }
+main { max-width: var(--breite); margin: 0 auto; padding: 0 var(--rand) 96px; }
+.einstieg { padding: clamp(56px, 10vw, 120px) 0 clamp(40px, 6vw, 72px); }
+h1 { font: 800 clamp(2rem, 1.2rem + 4vw, 4.6rem)/1.02 Archivo, sans-serif; letter-spacing: -.03em; margin: 0 0 22px; hyphens: auto; overflow-wrap: break-word; }
+.lead { font-size: clamp(1.1rem, 1rem + .4vw, 1.35rem); color: var(--leise); max-width: 60ch; margin: 0 0 36px; }
+.zahlen { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; max-width: 760px; margin: 0; padding: 0; list-style: none; }
+.zahlen li { border: 1px solid var(--linie); border-radius: 14px; padding: 16px 18px; background: var(--tief); }
+.zahlen a { text-decoration: none; color: inherit; display: block; }
+.zahlen b { display: block; font: 800 2rem/1 Archivo, sans-serif; color: var(--gold-hell); margin-bottom: 6px; }
+.zahlen span { color: var(--leise); font-size: .95rem; }
+section { padding-top: clamp(48px, 7vw, 88px); }
+.kopf { max-width: 70ch; margin-bottom: 28px; }
+h2 { font: 800 clamp(1.7rem, 1.3rem + 1.6vw, 2.6rem)/1.1 Archivo, sans-serif; letter-spacing: -.02em; margin: 0 0 12px; }
+h2 span { color: var(--gold); font-size: .6em; vertical-align: .35em; margin-left: 6px; }
+.kopf p { color: var(--leise); margin: 0; }
+.liste { display: grid; gap: 18px; }
+.raster { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 520px), 1fr)); gap: 18px; }
+.karte { background: var(--tief); border: 1px solid var(--linie); border-radius: 18px; overflow: hidden; display: flex; flex-direction: column; }
+.karte video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; }
+.karte-text { padding: 20px 22px 18px; display: flex; flex-direction: column; flex: 1; }
+h3 { font: 700 1.25rem/1.25 Archivo, sans-serif; margin: 0 0 8px; }
+.ausloeser { margin: 0 0 10px; font-size: .95rem; color: var(--leise); }
+.ausloeser span { display: inline-block; font-size: .72rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--gold-hell); border: 1px solid var(--gold); border-radius: 999px; padding: 2px 9px; margin-right: 6px; }
+.karte-text > p { margin: 0 0 14px; }
+.bild { display: block; border-radius: 12px; overflow-x: auto; scrollbar-color: var(--gold) var(--flaeche); padding-bottom: 6px; margin-bottom: 12px; }
+.schieben { display: none; margin: 0 0 6px; font-size: .9rem; color: var(--leise); }
+.schieben.breit { display: block; }
+.bild img { display: block; width: 100%; height: auto; }
+details { margin: 0 0 14px; }
+summary { cursor: pointer; color: var(--gold-hell); font-weight: 600; padding: 4px 0; }
+details .bild { margin-top: 10px; }
+.datei { margin: auto 0 0; padding-top: 4px; font-size: .95rem; }
+.rivet { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 18px; margin-bottom: 18px; }
+figure { margin: 0; background: var(--tief); border: 1px solid var(--linie); border-radius: 18px; overflow: hidden; }
+figure img { display: block; width: 100%; height: auto; }
+figcaption { padding: 12px 16px; color: var(--leise); font-size: .95rem; }
+.github { margin-top: clamp(48px, 7vw, 88px); border: 1px solid var(--gold); border-radius: 18px; padding: 24px 26px; background: var(--tief); }
+.github h2 { font-size: clamp(1.4rem, 1.2rem + .8vw, 1.9rem); }
+.github p { margin: 0; color: var(--leise); }
+footer { border-top: 1px solid var(--linie); }
+footer div { max-width: var(--breite); margin: 0 auto; padding: 22px var(--rand); display: flex; flex-wrap: wrap; gap: 10px 24px; color: var(--leise); font-size: .95rem; }
+footer a { color: var(--text); }
+@media (max-width: 700px) {
+  nav ul { margin-left: 0; gap: 2px 16px; }
+  .schieben { display: block; }
+}
+</style>
+</head>
+<body>
+<a class="zum-inhalt" href="#inhalt">Zum Inhalt</a>
+<header>
+<div class="leiste">
+<a class="marke" href="https://repocity.io/" aria-label="RepoCity, zur Firmenseite"><img src="bilder/repocity-emblem.webp" alt="" width="38" height="38"><img class="wort" src="bilder/repocity-wortmarke.webp" alt="" width="121" height="22"><span class="metall">Automatisierung</span></a>
+<nav aria-label="Abschnitte"><ul>
+<li><a href="#betrieb">Im Betrieb</a></li>
+<li><a href="#demos">n8n-Demos</a></li>
+<li><a href="#make">Make</a></li>
+<li><a href="#rivet">KI-Agent</a></li>
+</ul></nav>
+</div>
+</header>
+<main id="inhalt">
+<div class="einstieg">
+<h1>Automatisierungsbeispiele</h1>
+<p class="lead">Abläufe, die Büroarbeit von selbst erledigen: vom Postfach über Angebote und Rechnungen bis zur Terminerinnerung. Zu jedem Ablauf gibt es ein Ablaufbild und die Ablaufdatei zum Nachbauen, zu den Demos einen Erklärfilm.</p>
+<ul class="zahlen">
+<li><a href="#betrieb"><b>{{BETRIEB}}</b><span>n8n-Abläufe im Betrieb</span></a></li>
+<li><a href="#demos"><b>{{DEMOS}}</b><span>n8n-Demos mit Film</span></a></li>
+<li><a href="#make"><b>{{MAKE}}</b><span>Make-Szenarien</span></a></li>
+<li><a href="#rivet"><b>1</b><span>KI-Agent</span></a></li>
+</ul>
+</div>
+{{ABSCHNITTE}}
+<aside class="github" aria-labelledby="github-titel">
+<h2 id="github-titel">Alle Ablaufdateien auf GitHub</h2>
+<p>Die n8n-Abläufe und Make-Szenarien liegen als Dateien im Repository <a href="{{REPO}}">Automatisierungsbeispiele</a> und lassen sich direkt in n8n oder Make importieren.</p>
+</aside>
+</main>
+<footer><div><span>RepoCity · Daniel Hütte</span><a href="https://repocity.io/impressum/">Impressum</a><a href="https://repocity.io/datenschutz/">Datenschutzerklärung</a></div></footer>
+</body>
+</html>

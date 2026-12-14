@@ -1,0 +1,152 @@
+{
+  "name": "Nach dem Termin um eine Bewertung bitten",
+  "flow": [
+    {
+      "id": 1,
+      "mapper": {},
+      "module": "gateway:CustomWebHook",
+      "version": 1,
+      "metadata": {
+        "designer": {
+          "x": -21,
+          "y": 0,
+          "name": "Termin ist erledigt"
+        }
+      },
+      "parameters": {
+        "hook": null,
+        "maxResults": 1
+      }
+    },
+    {
+      "id": 2,
+      "mapper": {
+        "duration": 9
+      },
+      "module": "util:FunctionSleep",
+      "version": 1,
+      "metadata": {
+        "designer": {
+          "x": 286,
+          "y": 0,
+          "name": "Zwei Stunden warten"
+        }
+      },
+      "parameters": {}
+    },
+    {
+      "id": 3,
+      "mapper": {
+        "duration": 8
+      },
+      "module": "util:FunctionSleep",
+      "version": 1,
+      "metadata": {
+        "designer": {
+          "x": 593,
+          "y": 0,
+          "name": "Kunden fragen: Wie war es?"
+        }
+      },
+      "parameters": {}
+    },
+    {
+      "id": 4,
+      "mapper": null,
+      "module": "builtin:BasicRouter",
+      "version": 1,
+      "metadata": {
+        "designer": {
+          "x": 900,
+          "y": 0,
+          "name": "Ist der Kunde zufrieden?"
+        }
+      },
+      "parameters": {},
+      "routes": [
+        {
+          "flow": [
+            {
+              "id": 5,
+              "mapper": {
+                "duration": 1
+              },
+              "module": "util:FunctionSleep",
+              "version": 1,
+              "metadata": {
+                "designer": {
+                  "x": 1207,
+                  "y": -279,
+                  "name": "Sie melden sich persönlich"
+                }
+              },
+              "parameters": {},
+              "filter": {
+                "name": "Unzufrieden",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{1.zufrieden}}",
+                      "b": "nein",
+                      "o": "text:equal"
+                    }
+                  ]
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "flow": [
+            {
+              "id": 6,
+              "mapper": {
+                "duration": 25
+              },
+              "module": "util:FunctionSleep",
+              "version": 1,
+              "metadata": {
+                "designer": {
+                  "x": 1207,
+                  "y": 0,
+                  "name": "Um Google-Bewertung bitten"
+                }
+              },
+              "parameters": {}
+            },
+            {
+              "id": 7,
+              "mapper": {
+                "duration": 8
+              },
+              "module": "util:FunctionSleep",
+              "version": 1,
+              "metadata": {
+                "designer": {
+                  "x": 1514,
+                  "y": 0,
+                  "name": "In der Kundenliste vermerken"
+                }
+              },
+              "parameters": {}
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "metadata": {
+    "instant": true,
+    "version": 1,
+    "designer": {
+      "orphans": []
+    }
+  },
+  "scheduling": {
+    "type": "immediately"
+  },
+  "interface": {
+    "input": [],
+    "output": []
+  }
+}

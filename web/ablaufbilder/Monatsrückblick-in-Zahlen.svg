@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1988" height="258" viewBox="0 0 1988 258" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" role="img">
+<defs><marker id="pfeil" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8a97b8"/></marker></defs>
+<rect width="100%" height="100%" rx="14" fill="#0a1430"/>
+<path d="M250,77 C280,77 276,77 306,77" fill="none" stroke="#5a6a92" stroke-width="2" marker-end="url(#pfeil)"/>
+<path d="M516,77 C546,77 542,77 572,77" fill="none" stroke="#5a6a92" stroke-width="2" marker-end="url(#pfeil)"/>
+<path d="M782,77 C812,77 808,77 838,77" fill="none" stroke="#5a6a92" stroke-width="2" marker-end="url(#pfeil)"/>
+<path d="M1291,144 C1291,104 1209,154 1209,114" fill="none" stroke="#5a6a92" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#pfeil)"/>
+<path d="M1048,77 C1078,77 1074,77 1104,77" fill="none" stroke="#5a6a92" stroke-width="2" marker-end="url(#pfeil)"/>
+<path d="M1314,77 C1393,77 1393,77 1472,77" fill="none" stroke="#5a6a92" stroke-width="2" marker-end="url(#pfeil)"/>
+<path d="M1682,77 C1712,77 1708,77 1738,77" fill="none" stroke="#5a6a92" stroke-width="2" marker-end="url(#pfeil)"/>
+<g transform="translate(40,40)">
+<rect width="210" height="74" rx="10" fill="#0f1d42" stroke="#e6be7a" stroke-width="1.5"/>
+<rect width="6" height="74" rx="3" fill="#e6be7a"/>
+<text x="18" y="21" font-size="12" font-weight="600" fill="#e6be7a" letter-spacing=".05em">AUSLÖSER</text>
+<text x="18" y="43" font-size="16.5" fill="#f4efe6">Monatserster, 7:10</text>
+<text x="18" y="62" font-size="16.5" fill="#f4efe6">Uhr</text>
+</g>
+<g transform="translate(306,40)">
+<rect width="210" height="74" rx="10" fill="#0f1d42" stroke="#a8a39a" stroke-width="1.5"/>
+<rect width="6" height="74" rx="3" fill="#a8a39a"/>
+<text x="18" y="21" font-size="12" font-weight="600" fill="#a8a39a" letter-spacing=".05em">CODE</text>
+<text x="18" y="43" font-size="16.5" fill="#f4efe6">Zahlen des Vormonats</text>
+<text x="18" y="62" font-size="16.5" fill="#f4efe6">holen</text>
+</g>
+<g transform="translate(572,40)">
+<rect width="210" height="74" rx="10" fill="#0f1d42" stroke="#a8a39a" stroke-width="1.5"/>
+<rect width="6" height="74" rx="3" fill="#a8a39a"/>
+<text x="18" y="21" font-size="12" font-weight="600" fill="#a8a39a" letter-spacing=".05em">CODE</text>
+<text x="18" y="43" font-size="16.5" fill="#f4efe6">Mit Vormonat</text>
+<text x="18" y="62" font-size="16.5" fill="#f4efe6">vergleichen</text>
+</g>
+<g transform="translate(838,40)">
+<rect width="210" height="74" rx="10" fill="#0f1d42" stroke="#7fb3e8" stroke-width="1.5"/>
+<rect width="6" height="74" rx="3" fill="#7fb3e8"/>
+<text x="18" y="21" font-size="12" font-weight="600" fill="#7fb3e8" letter-spacing=".05em">DATENBANK</text>
+<text x="18" y="43" font-size="16.5" fill="#f4efe6">Offene</text>
+<text x="18" y="62" font-size="16.5" fill="#f4efe6">Voraussetzungen</text>
+</g>
+<g transform="translate(1104,40)">
+<rect width="210" height="74" rx="10" fill="#0f1d42" stroke="#b59cf0" stroke-width="1.5"/>
+<rect width="6" height="74" rx="3" fill="#b59cf0"/>
+<text x="18" y="21" font-size="12" font-weight="600" fill="#b59cf0" letter-spacing=".05em">KI</text>
+<text x="18" y="43" font-size="16.5" fill="#f4efe6">Rückblick schreiben</text>
+</g>
+<g transform="translate(1186,144)">
+<rect width="210" height="74" rx="10" fill="#0f1d42" stroke="#b59cf0" stroke-width="1.5"/>
+<rect width="6" height="74" rx="3" fill="#b59cf0"/>
+<text x="18" y="21" font-size="12" font-weight="600" fill="#b59cf0" letter-spacing=".05em">KI</text>
+<text x="18" y="43" font-size="16.5" fill="#f4efe6">Claude (KI-Modell)</text>
+</g>
+<g transform="translate(1472,40)">
+<rect width="210" height="74" rx="10" fill="#0f1d42" stroke="#a8a39a" stroke-width="1.5"/>
+<rect width="6" height="74" rx="3" fill="#a8a39a"/>
+<text x="18" y="21" font-size="12" font-weight="600" fill="#a8a39a" letter-spacing=".05em">CODE</text>
+<text x="18" y="43" font-size="16.5" fill="#f4efe6">Rückblick per Mail an</text>
+<text x="18" y="62" font-size="16.5" fill="#f4efe6">Sie</text>
+</g>
+<g transform="translate(1738,40)">
+<rect width="210" height="74" rx="10" fill="#0f1d42" stroke="#7fb3e8" stroke-width="1.5"/>
+<rect width="6" height="74" rx="3" fill="#7fb3e8"/>
+<text x="18" y="21" font-size="12" font-weight="600" fill="#7fb3e8" letter-spacing=".05em">DATENBANK</text>
+<text x="18" y="43" font-size="16.5" fill="#f4efe6">Zahlen zentral</text>
+<text x="18" y="62" font-size="16.5" fill="#f4efe6">speichern</text>
+</g>
+</svg>

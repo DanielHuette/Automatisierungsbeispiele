@@ -1,0 +1,150 @@
+{
+  "name": "Newsletter-Anmeldungen bestätigen lassen",
+  "flow": [
+    {
+      "id": 1,
+      "mapper": {},
+      "module": "gateway:CustomWebHook",
+      "version": 1,
+      "metadata": {
+        "designer": {
+          "x": 4,
+          "y": 0,
+          "name": "Anmeldung auf der Webseite"
+        }
+      },
+      "parameters": {
+        "hook": null,
+        "maxResults": 1
+      }
+    },
+    {
+      "id": 2,
+      "mapper": {
+        "duration": 19
+      },
+      "module": "util:FunctionSleep",
+      "version": 1,
+      "metadata": {
+        "designer": {
+          "x": 311,
+          "y": 0,
+          "name": "Adresse prüfen"
+        }
+      },
+      "parameters": {},
+      "onerror": [
+        {
+          "id": 3,
+          "mapper": {
+            "duration": 1
+          },
+          "module": "util:FunctionSleep",
+          "version": 1,
+          "metadata": {
+            "designer": {
+              "x": 618,
+              "y": 281,
+              "name": "Ungültige Adresse anhalten"
+            }
+          },
+          "parameters": {}
+        },
+        {
+          "id": 4,
+          "mapper": {
+            "duration": 1
+          },
+          "module": "util:FunctionSleep",
+          "version": 1,
+          "metadata": {
+            "designer": {
+              "x": 925,
+              "y": 281,
+              "name": "Sie berichtigen oder löschen"
+            }
+          },
+          "parameters": {}
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "mapper": {
+        "duration": 7
+      },
+      "module": "util:FunctionSleep",
+      "version": 1,
+      "metadata": {
+        "designer": {
+          "x": 618,
+          "y": 0,
+          "name": "Bestätigungs-Mail senden"
+        }
+      },
+      "parameters": {}
+    },
+    {
+      "id": 6,
+      "mapper": {
+        "duration": 8
+      },
+      "module": "util:FunctionSleep",
+      "version": 1,
+      "metadata": {
+        "designer": {
+          "x": 925,
+          "y": 0,
+          "name": "Auf den Klick warten"
+        }
+      },
+      "parameters": {}
+    },
+    {
+      "id": 7,
+      "mapper": {
+        "duration": 9
+      },
+      "module": "util:FunctionSleep",
+      "version": 1,
+      "metadata": {
+        "designer": {
+          "x": 1232,
+          "y": 0,
+          "name": "In die Empfängerliste eintragen"
+        }
+      },
+      "parameters": {}
+    },
+    {
+      "id": 8,
+      "mapper": {
+        "duration": 5
+      },
+      "module": "util:FunctionSleep",
+      "version": 1,
+      "metadata": {
+        "designer": {
+          "x": 1539,
+          "y": 0,
+          "name": "Willkommens-Mail senden"
+        }
+      },
+      "parameters": {}
+    }
+  ],
+  "metadata": {
+    "instant": true,
+    "version": 1,
+    "designer": {
+      "orphans": []
+    }
+  },
+  "scheduling": {
+    "type": "immediately"
+  },
+  "interface": {
+    "input": [],
+    "output": []
+  }
+}

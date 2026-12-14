@@ -1,0 +1,344 @@
+{
+  "name": "Newsletter versenden",
+  "nodes": [
+    {
+      "name": "Zum Versandtermin",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 8 1 * *"
+            }
+          ]
+        }
+      },
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Newsletter-Entwurf schreiben",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "parameters": {
+        "promptType": "define",
+        "text": "Sie schreiben den Newsletter von Friseursalon Muster für die Ausgabe Dezember 2026 mit dem Betreff Neues aus dem Salon im Dezember. Der Newsletter geht an 142 Kundinnen und Kunden. Schreiben Sie einen freundlichen Entwurf, höchstens drei Sätze, ohne Einleitung."
+      },
+      "position": [
+        260,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "name": "Claude (KI-Modell)",
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.3,
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "id",
+          "value": "claude-haiku-5-5"
+        },
+        "options": {
+          "maxTokensToSample": 2000
+        }
+      },
+      "position": [
+        340,
+        200
+      ]
+    },
+    {
+      "name": "Sie geben frei",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "parameters": {
+        "amount": 16,
+        "unit": "seconds"
+      },
+      "position": [
+        620,
+        0
+      ]
+    },
+    {
+      "name": "Notiz 550 -175",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Hier entscheiden Sie\n### Ohne Ihre Freigabe geht keine Mail raus.",
+        "width": 240,
+        "height": 150,
+        "color": 6
+      },
+      "position": [
+        550,
+        -175
+      ]
+    },
+    {
+      "name": "Empfänger aufteilen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "await new Promise((resolve) => setTimeout(resolve, 6070));\nreturn [{ json: { ...{\"ausgabe\": \"Dezember 2026\", \"empfaenger\": 142, \"betreff\": \"Neues aus dem Salon im Dezember\", \"betrieb\": \"Friseursalon Muster\"}, ...($input.first()?.json ?? {}) } }];"
+      },
+      "position": [
+        880,
+        0
+      ]
+    },
+    {
+      "name": "Versanddienst ansprechen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "await new Promise((resolve) => setTimeout(resolve, $runIndex === 0 ? 7030 : 7640));\nif ($runIndex === 0) {\n  throw new Error('Dienst antwortet nicht (Zeitüberschreitung)');\n}\nreturn [{ json: {\"ausgabe\": \"Dezember 2026\", \"empfaenger\": 142, \"betreff\": \"Neues aus dem Salon im Dezember\", \"betrieb\": \"Friseursalon Muster\"} }];"
+      },
+      "position": [
+        1140,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 5000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "name": "Nachricht an Sie",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "await new Promise((resolve) => setTimeout(resolve, 7410));\nreturn [{ json: { ...{\"ausgabe\": \"Dezember 2026\", \"empfaenger\": 142, \"betreff\": \"Neues aus dem Salon im Dezember\", \"betrieb\": \"Friseursalon Muster\"}, ...($input.first()?.json ?? {}) } }];"
+      },
+      "position": [
+        1010,
+        360
+      ]
+    },
+    {
+      "name": "Sie prüfen den Zugang",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "parameters": {
+        "amount": 7.4,
+        "unit": "seconds"
+      },
+      "position": [
+        1280,
+        360
+      ]
+    },
+    {
+      "name": "Notiz 940 185",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Absicherung\n### Nach zwei Fehlversuchen bekommen Sie Bescheid.",
+        "width": 240,
+        "height": 150,
+        "color": 7
+      },
+      "position": [
+        940,
+        185
+      ]
+    },
+    {
+      "name": "Notiz 1210 185",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Hier entscheiden Sie\n### Sie prüfen, dann läuft es weiter.",
+        "width": 240,
+        "height": 150,
+        "color": 6
+      },
+      "position": [
+        1210,
+        185
+      ]
+    },
+    {
+      "name": "Notiz 1070 -175",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Zwei Versuche\n### Antwortet der Dienst nicht: neuer Versuch nach 5 Sekunden.",
+        "width": 240,
+        "height": 150,
+        "color": 7
+      },
+      "position": [
+        1070,
+        -175
+      ]
+    },
+    {
+      "name": "Newsletter senden",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "await new Promise((resolve) => setTimeout(resolve, 5390));\nreturn [{ json: { ...{\"ausgabe\": \"Dezember 2026\", \"empfaenger\": 142, \"betreff\": \"Neues aus dem Salon im Dezember\", \"betrieb\": \"Friseursalon Muster\"}, ...($input.first()?.json ?? {}) } }];"
+      },
+      "position": [
+        1400,
+        0
+      ]
+    },
+    {
+      "name": "Fortschritt festhalten",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "select pg_sleep(7.05); insert into demo.protokoll (ablauf, schritt, daten) values ('Newsletter versenden', 'Fortschritt festhalten', $1::jsonb) returning id",
+        "options": {
+          "queryReplacement": "={{ JSON.stringify($json) }}"
+        }
+      },
+      "position": [
+        1660,
+        0
+      ]
+    },
+    {
+      "name": "Notiz 1590 -175",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Für jeden Empfänger\n### Sie sehen, wer die Ausgabe schon bekommen hat.",
+        "width": 240,
+        "height": 150,
+        "color": 7
+      },
+      "position": [
+        1590,
+        -175
+      ]
+    }
+  ],
+  "connections": {
+    "Claude (KI-Modell)": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Newsletter-Entwurf schreiben",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Zum Versandtermin": {
+      "main": [
+        [
+          {
+            "node": "Newsletter-Entwurf schreiben",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Newsletter-Entwurf schreiben": {
+      "main": [
+        [
+          {
+            "node": "Sie geben frei",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sie geben frei": {
+      "main": [
+        [
+          {
+            "node": "Empfänger aufteilen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Versanddienst ansprechen": {
+      "main": [
+        [
+          {
+            "node": "Newsletter senden",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Nachricht an Sie",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Nachricht an Sie": {
+      "main": [
+        [
+          {
+            "node": "Sie prüfen den Zugang",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sie prüfen den Zugang": {
+      "main": [
+        [
+          {
+            "node": "Versanddienst ansprechen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Empfänger aufteilen": {
+      "main": [
+        [
+          {
+            "node": "Versanddienst ansprechen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Newsletter senden": {
+      "main": [
+        [
+          {
+            "node": "Fortschritt festhalten",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Berlin",
+    "saveManualExecutions": true,
+    "saveExecutionProgress": true,
+    "saveDataSuccessExecution": "all",
+    "saveDataErrorExecution": "all"
+  }
+}

@@ -1,0 +1,298 @@
+{
+  "name": "Eingangsrechnung in die Buchhaltung",
+  "nodes": [
+    {
+      "name": "Rechnung im Postfach",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "video-31b669e6",
+        "options": {}
+      },
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Rechnung auslesen",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "parameters": {
+        "promptType": "define",
+        "text": "Lesen Sie die eingegangene Rechnung von Farbengroßhandel Münster an Malerbetrieb Muster GmbH aus. Nennen Sie Lieferant, Rechnungsbetrag in Euro und ob Sie sich beim Auslesen sicher sind. Höchstens drei Sätze, ohne Einleitung."
+      },
+      "position": [
+        260,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "name": "Claude (KI-Modell)",
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.3,
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "id",
+          "value": "claude-haiku-5-5"
+        },
+        "options": {
+          "maxTokensToSample": 2000
+        }
+      },
+      "position": [
+        340,
+        200
+      ]
+    },
+    {
+      "name": "Notiz 240 -175",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Liest nur aus\n### Sie entnimmt Werte aus der Rechnung, mehr nicht.",
+        "width": 240,
+        "height": 150,
+        "color": 7
+      },
+      "position": [
+        240,
+        -175
+      ]
+    },
+    {
+      "name": "Sie prüfen unsichere Werte",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "parameters": {
+        "amount": 18.2,
+        "unit": "seconds"
+      },
+      "position": [
+        620,
+        0
+      ]
+    },
+    {
+      "name": "Notiz 550 -175",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Hier entscheiden Sie\n### Bei Unsicherheit prüfen Sie, bevor es weitergeht.",
+        "width": 240,
+        "height": 150,
+        "color": 6
+      },
+      "position": [
+        550,
+        -175
+      ]
+    },
+    {
+      "name": "In die Buchhaltungsliste",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "select pg_sleep(7.8); insert into demo.protokoll (ablauf, schritt, daten) values ('Eingangsrechnung in die Buchhaltung', 'In die Buchhaltungsliste', $1::jsonb) returning id",
+        "options": {
+          "queryReplacement": "={{ JSON.stringify($json) }}"
+        }
+      },
+      "position": [
+        880,
+        0
+      ]
+    },
+    {
+      "name": "Ablage beim Steuerbüro",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "await new Promise((resolve) => setTimeout(resolve, $runIndex === 0 ? 6240 : 8940));\nif ($runIndex === 0) {\n  throw new Error('Dienst antwortet nicht (Zeitüberschreitung)');\n}\nreturn [{ json: {\"firma\": \"Malerbetrieb Muster GmbH\", \"ort\": \"Münster\", \"lieferant\": \"Farbengroßhandel Münster\", \"betrag\": 812.4, \"sicher\": \"ja\"} }];"
+      },
+      "position": [
+        1140,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 5000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "name": "Nachricht an Sie",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "await new Promise((resolve) => setTimeout(resolve, 7020));\nreturn [{ json: { ...{\"firma\": \"Malerbetrieb Muster GmbH\", \"ort\": \"Münster\", \"lieferant\": \"Farbengroßhandel Münster\", \"betrag\": 812.4, \"sicher\": \"ja\"}, ...($input.first()?.json ?? {}) } }];"
+      },
+      "position": [
+        1010,
+        360
+      ]
+    },
+    {
+      "name": "Sie prüfen die Verbindung",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "parameters": {
+        "amount": 6.9,
+        "unit": "seconds"
+      },
+      "position": [
+        1280,
+        360
+      ]
+    },
+    {
+      "name": "Notiz 940 185",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Absicherung\n### Nach zwei Fehlversuchen bekommen Sie Bescheid.",
+        "width": 240,
+        "height": 150,
+        "color": 7
+      },
+      "position": [
+        940,
+        185
+      ]
+    },
+    {
+      "name": "Notiz 1210 185",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Hier entscheiden Sie\n### Sie prüfen, dann läuft es weiter.",
+        "width": 240,
+        "height": 150,
+        "color": 6
+      },
+      "position": [
+        1210,
+        185
+      ]
+    },
+    {
+      "name": "Notiz 1070 -175",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Zwei Versuche\n### Antwortet der Dienst nicht: neuer Versuch nach 5 Sekunden.",
+        "width": 240,
+        "height": 150,
+        "color": 7
+      },
+      "position": [
+        1070,
+        -175
+      ]
+    }
+  ],
+  "connections": {
+    "Claude (KI-Modell)": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Rechnung auslesen",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rechnung im Postfach": {
+      "main": [
+        [
+          {
+            "node": "Rechnung auslesen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rechnung auslesen": {
+      "main": [
+        [
+          {
+            "node": "Sie prüfen unsichere Werte",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sie prüfen unsichere Werte": {
+      "main": [
+        [
+          {
+            "node": "In die Buchhaltungsliste",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ablage beim Steuerbüro": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Nachricht an Sie",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Nachricht an Sie": {
+      "main": [
+        [
+          {
+            "node": "Sie prüfen die Verbindung",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sie prüfen die Verbindung": {
+      "main": [
+        [
+          {
+            "node": "Ablage beim Steuerbüro",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "In die Buchhaltungsliste": {
+      "main": [
+        [
+          {
+            "node": "Ablage beim Steuerbüro",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Berlin",
+    "saveManualExecutions": true,
+    "saveExecutionProgress": true,
+    "saveDataSuccessExecution": "all",
+    "saveDataErrorExecution": "all"
+  }
+}

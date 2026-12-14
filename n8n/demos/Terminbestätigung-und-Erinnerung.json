@@ -1,0 +1,312 @@
+{
+  "name": "Terminbestätigung und Erinnerung",
+  "nodes": [
+    {
+      "name": "Online-Terminbuchung",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "video-e7847d36",
+        "options": {}
+      },
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Freie Zeit prüfen",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "select pg_sleep(7.75); insert into demo.protokoll (ablauf, schritt, daten) values ('Terminbestätigung und Erinnerung', 'Freie Zeit prüfen', $1::jsonb) returning id",
+        "options": {
+          "queryReplacement": "={{ JSON.stringify($json) }}"
+        }
+      },
+      "position": [
+        260,
+        0
+      ]
+    },
+    {
+      "name": "Notiz 190 -175",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Erst prüfen\n### Nur freie Zeiten kommen in den Salonkalender.",
+        "width": 240,
+        "height": 150,
+        "color": 7
+      },
+      "position": [
+        190,
+        -175
+      ]
+    },
+    {
+      "name": "Termin im Salonkalender",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "select pg_sleep(7.3); insert into demo.protokoll (ablauf, schritt, daten) values ('Terminbestätigung und Erinnerung', 'Termin im Salonkalender', $1::jsonb) returning id",
+        "options": {
+          "queryReplacement": "={{ JSON.stringify($json) }}"
+        }
+      },
+      "position": [
+        520,
+        0
+      ]
+    },
+    {
+      "name": "Bestätigung senden",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "await new Promise((resolve) => setTimeout(resolve, $runIndex === 0 ? 5430 : 6280));\nif ($runIndex === 0) {\n  throw new Error('Dienst antwortet nicht (Zeitüberschreitung)');\n}\nreturn [{ json: {\"firma\": \"Friseursalon Muster\", \"kundin\": \"Lena K.\", \"mail_kundin\": \"lena@beispiel.test\", \"termin\": \"Sa 13.12. 10:00, Balayage\", \"zeit_frei\": \"ja\", \"betreff\": \"Ihr Termin im Salon\"} }];"
+      },
+      "position": [
+        780,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 5000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "name": "Nachricht an Sie",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "await new Promise((resolve) => setTimeout(resolve, 7390));\nreturn [{ json: { ...{\"firma\": \"Friseursalon Muster\", \"kundin\": \"Lena K.\", \"mail_kundin\": \"lena@beispiel.test\", \"termin\": \"Sa 13.12. 10:00, Balayage\", \"zeit_frei\": \"ja\", \"betreff\": \"Ihr Termin im Salon\"}, ...($input.first()?.json ?? {}) } }];"
+      },
+      "position": [
+        650,
+        360
+      ]
+    },
+    {
+      "name": "Sie prüfen den Mailzugang",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "parameters": {
+        "amount": 8.2,
+        "unit": "seconds"
+      },
+      "position": [
+        920,
+        360
+      ]
+    },
+    {
+      "name": "Notiz 580 185",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Absicherung\n### Nach zwei Fehlversuchen bekommen Sie Bescheid.",
+        "width": 240,
+        "height": 150,
+        "color": 7
+      },
+      "position": [
+        580,
+        185
+      ]
+    },
+    {
+      "name": "Notiz 850 185",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Hier entscheiden Sie\n### Sie prüfen, dann läuft es weiter.",
+        "width": 240,
+        "height": 150,
+        "color": 6
+      },
+      "position": [
+        850,
+        185
+      ]
+    },
+    {
+      "name": "Notiz 710 -175",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Zwei Versuche\n### Antwortet der Dienst nicht: neuer Versuch nach 5 Sekunden.",
+        "width": 240,
+        "height": 150,
+        "color": 7
+      },
+      "position": [
+        710,
+        -175
+      ]
+    },
+    {
+      "name": "Einen Tag vorher warten",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "await new Promise((resolve) => setTimeout(resolve, 7520));\nreturn [{ json: { ...{\"firma\": \"Friseursalon Muster\", \"kundin\": \"Lena K.\", \"mail_kundin\": \"lena@beispiel.test\", \"termin\": \"Sa 13.12. 10:00, Balayage\", \"zeit_frei\": \"ja\", \"betreff\": \"Ihr Termin im Salon\"}, ...($input.first()?.json ?? {}) } }];"
+      },
+      "position": [
+        1040,
+        0
+      ]
+    },
+    {
+      "name": "Erinnerung senden",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "await new Promise((resolve) => setTimeout(resolve, 5780));\nreturn [{ json: { ...{\"firma\": \"Friseursalon Muster\", \"kundin\": \"Lena K.\", \"mail_kundin\": \"lena@beispiel.test\", \"termin\": \"Sa 13.12. 10:00, Balayage\", \"zeit_frei\": \"ja\", \"betreff\": \"Ihr Termin im Salon\"}, ...($input.first()?.json ?? {}) } }];"
+      },
+      "position": [
+        1300,
+        0
+      ]
+    },
+    {
+      "name": "Hinweis bei Nichterscheinen",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "select pg_sleep(6.6); insert into demo.protokoll (ablauf, schritt, daten) values ('Terminbestätigung und Erinnerung', 'Hinweis bei Nichterscheinen', $1::jsonb) returning id",
+        "options": {
+          "queryReplacement": "={{ JSON.stringify($json) }}"
+        }
+      },
+      "position": [
+        1560,
+        0
+      ]
+    },
+    {
+      "name": "Notiz 1490 -175",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Hinweis für den Salon\n### Nichterscheinen wird festgehalten.",
+        "width": 240,
+        "height": 150,
+        "color": 7
+      },
+      "position": [
+        1490,
+        -175
+      ]
+    }
+  ],
+  "connections": {
+    "Online-Terminbuchung": {
+      "main": [
+        [
+          {
+            "node": "Freie Zeit prüfen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Freie Zeit prüfen": {
+      "main": [
+        [
+          {
+            "node": "Termin im Salonkalender",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Bestätigung senden": {
+      "main": [
+        [
+          {
+            "node": "Einen Tag vorher warten",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Nachricht an Sie",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Nachricht an Sie": {
+      "main": [
+        [
+          {
+            "node": "Sie prüfen den Mailzugang",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sie prüfen den Mailzugang": {
+      "main": [
+        [
+          {
+            "node": "Bestätigung senden",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Termin im Salonkalender": {
+      "main": [
+        [
+          {
+            "node": "Bestätigung senden",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Einen Tag vorher warten": {
+      "main": [
+        [
+          {
+            "node": "Erinnerung senden",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Erinnerung senden": {
+      "main": [
+        [
+          {
+            "node": "Hinweis bei Nichterscheinen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Berlin",
+    "saveManualExecutions": true,
+    "saveExecutionProgress": true,
+    "saveDataSuccessExecution": "all",
+    "saveDataErrorExecution": "all"
+  }
+}

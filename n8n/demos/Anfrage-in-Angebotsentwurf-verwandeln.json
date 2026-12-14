@@ -1,0 +1,363 @@
+{
+  "name": "Anfrage in Angebotsentwurf verwandeln",
+  "nodes": [
+    {
+      "name": "Neue Formularanfrage",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "video-d1d55dbe",
+        "options": {}
+      },
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Auf Spam prüfen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "await new Promise((resolve) => setTimeout(resolve, 6340));\nreturn [{ json: { ...{\"firma\": \"Malerbetrieb Muster GmbH\", \"ort\": \"Münster\", \"inhaber\": \"Thomas Muster\", \"mail\": \"info@maler-muster.test\", \"anfrage\": \"Wohnzimmer und Flur streichen, ca. 60 qm, Altbau, Decke mit Stuck.\", \"spamfrei\": true}, ...($input.first()?.json ?? {}) } }];"
+      },
+      "position": [
+        260,
+        0
+      ]
+    },
+    {
+      "name": "Anfrage speichern",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "select pg_sleep(7.85); insert into demo.protokoll (ablauf, schritt, daten) values ('Anfrage in Angebotsentwurf verwandeln', 'Anfrage speichern', $1::jsonb) returning id",
+        "options": {
+          "queryReplacement": "={{ JSON.stringify($json) }}"
+        }
+      },
+      "position": [
+        520,
+        0
+      ]
+    },
+    {
+      "name": "Notiz 450 -175",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Nichts geht unter\n### Jede Anfrage wird festgehalten.",
+        "width": 240,
+        "height": 150,
+        "color": 7
+      },
+      "position": [
+        450,
+        -175
+      ]
+    },
+    {
+      "name": "Anfrage einordnen",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "parameters": {
+        "promptType": "define",
+        "text": "Sie unterstützen Malerbetrieb Muster GmbH in Münster. Ordnen Sie diese Kundenanfrage ein: Wohnzimmer und Flur streichen, ca. 60 qm, Altbau, Decke mit Stuck.. Nennen Sie die Art der Arbeiten, die ungefähre Größe und Besonderheiten, die der Betrieb beachten sollte. Höchstens drei Sätze, ohne Einleitung."
+      },
+      "position": [
+        780,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "name": "Claude (KI-Modell)",
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.3,
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "id",
+          "value": "claude-haiku-5-5"
+        },
+        "options": {
+          "maxTokensToSample": 2000
+        }
+      },
+      "position": [
+        860,
+        200
+      ]
+    },
+    {
+      "name": "Notiz 760 -175",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## KI-Einordnung\n### Nur ein Vorschlag, den Sie später prüfen.",
+        "width": 240,
+        "height": 150,
+        "color": 7
+      },
+      "position": [
+        760,
+        -175
+      ]
+    },
+    {
+      "name": "Entwurf aus Preisliste",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "select pg_sleep(17.32); insert into demo.protokoll (ablauf, schritt, daten) values ('Anfrage in Angebotsentwurf verwandeln', 'Entwurf aus Preisliste', $1::jsonb) returning id",
+        "options": {
+          "queryReplacement": "={{ JSON.stringify($json) }}"
+        }
+      },
+      "position": [
+        1140,
+        0
+      ]
+    },
+    {
+      "name": "Sie prüfen den Entwurf",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "parameters": {
+        "amount": 7.6,
+        "unit": "seconds"
+      },
+      "position": [
+        1400,
+        0
+      ]
+    },
+    {
+      "name": "Notiz 1330 -175",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Hier entscheiden Sie\n### Ohne Ihre Freigabe geht kein Angebot raus.",
+        "width": 240,
+        "height": 150,
+        "color": 6
+      },
+      "position": [
+        1330,
+        -175
+      ]
+    },
+    {
+      "name": "Angebot per Mail senden",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "await new Promise((resolve) => setTimeout(resolve, $runIndex === 0 ? 6250 : 7020));\nif ($runIndex === 0) {\n  throw new Error('Dienst antwortet nicht (Zeitüberschreitung)');\n}\nreturn [{ json: {\"firma\": \"Malerbetrieb Muster GmbH\", \"ort\": \"Münster\", \"inhaber\": \"Thomas Muster\", \"mail\": \"info@maler-muster.test\", \"anfrage\": \"Wohnzimmer und Flur streichen, ca. 60 qm, Altbau, Decke mit Stuck.\", \"spamfrei\": true} }];"
+      },
+      "position": [
+        1660,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 5000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "name": "Nachricht an Sie",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "await new Promise((resolve) => setTimeout(resolve, 7360));\nreturn [{ json: { ...{\"firma\": \"Malerbetrieb Muster GmbH\", \"ort\": \"Münster\", \"inhaber\": \"Thomas Muster\", \"mail\": \"info@maler-muster.test\", \"anfrage\": \"Wohnzimmer und Flur streichen, ca. 60 qm, Altbau, Decke mit Stuck.\", \"spamfrei\": true}, ...($input.first()?.json ?? {}) } }];"
+      },
+      "position": [
+        1530,
+        360
+      ]
+    },
+    {
+      "name": "Sie prüfen den Mailzugang",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "parameters": {
+        "amount": 8.5,
+        "unit": "seconds"
+      },
+      "position": [
+        1800,
+        360
+      ]
+    },
+    {
+      "name": "Notiz 1460 185",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Absicherung\n### Nach zwei Fehlversuchen bekommen Sie Bescheid.",
+        "width": 240,
+        "height": 150,
+        "color": 7
+      },
+      "position": [
+        1460,
+        185
+      ]
+    },
+    {
+      "name": "Notiz 1730 185",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Hier entscheiden Sie\n### Sie prüfen, dann läuft es weiter.",
+        "width": 240,
+        "height": 150,
+        "color": 6
+      },
+      "position": [
+        1730,
+        185
+      ]
+    },
+    {
+      "name": "Notiz 1590 -175",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Zwei Versuche\n### Antwortet der Dienst nicht: neuer Versuch nach 5 Sekunden.",
+        "width": 240,
+        "height": 150,
+        "color": 7
+      },
+      "position": [
+        1590,
+        -175
+      ]
+    }
+  ],
+  "connections": {
+    "Neue Formularanfrage": {
+      "main": [
+        [
+          {
+            "node": "Auf Spam prüfen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Auf Spam prüfen": {
+      "main": [
+        [
+          {
+            "node": "Anfrage speichern",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claude (KI-Modell)": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Anfrage einordnen",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anfrage speichern": {
+      "main": [
+        [
+          {
+            "node": "Anfrage einordnen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anfrage einordnen": {
+      "main": [
+        [
+          {
+            "node": "Entwurf aus Preisliste",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Entwurf aus Preisliste": {
+      "main": [
+        [
+          {
+            "node": "Sie prüfen den Entwurf",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Angebot per Mail senden": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Nachricht an Sie",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Nachricht an Sie": {
+      "main": [
+        [
+          {
+            "node": "Sie prüfen den Mailzugang",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sie prüfen den Mailzugang": {
+      "main": [
+        [
+          {
+            "node": "Angebot per Mail senden",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sie prüfen den Entwurf": {
+      "main": [
+        [
+          {
+            "node": "Angebot per Mail senden",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Berlin",
+    "saveManualExecutions": true,
+    "saveExecutionProgress": true,
+    "saveDataSuccessExecution": "all",
+    "saveDataErrorExecution": "all"
+  }
+}

@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1623" height="363" viewBox="0 0 1623 363" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" role="img">
+<defs><marker id="pfeil" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8a97b8"/></marker></defs>
+<rect width="100%" height="100%" rx="14" fill="#0a1430"/>
+<path d="M250,181 C280,181 277,181 307,181" fill="none" stroke="#5a6a92" stroke-width="2" marker-end="url(#pfeil)"/>
+<path d="M517,181 C547,181 544,77 574,77" fill="none" stroke="#5a6a92" stroke-width="2" marker-end="url(#pfeil)"/>
+<path d="M517,181 C547,181 544,181 574,181" fill="none" stroke="#5a6a92" stroke-width="2" marker-end="url(#pfeil)"/>
+<path d="M784,181 C814,181 810,181 840,181" fill="none" stroke="#5a6a92" stroke-width="2" marker-end="url(#pfeil)"/>
+<path d="M1050,181 C1080,181 1076,181 1106,181" fill="none" stroke="#5a6a92" stroke-width="2" marker-end="url(#pfeil)"/>
+<path d="M1316,181 C1346,181 1343,286 1373,286" fill="none" stroke="#5a6a92" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#pfeil)"/>
+<g transform="translate(40,144)">
+<rect width="210" height="74" rx="10" fill="#0f1d42" stroke="#e6be7a" stroke-width="1.5"/>
+<rect width="6" height="74" rx="3" fill="#e6be7a"/>
+<text x="18" y="21" font-size="12" font-weight="600" fill="#e6be7a" letter-spacing=".05em">AUSLÖSER</text>
+<text x="18" y="43" font-size="16.5" fill="#f4efe6">Neue Google-Bewertung</text>
+</g>
+<g transform="translate(307,144)">
+<rect width="210" height="74" rx="10" fill="#0f1d42" stroke="#6fc7c0" stroke-width="1.5"/>
+<rect width="6" height="74" rx="3" fill="#6fc7c0"/>
+<text x="18" y="21" font-size="12" font-weight="600" fill="#6fc7c0" letter-spacing=".05em">VERZWEIGUNG</text>
+<text x="18" y="43" font-size="16.5" fill="#f4efe6">Positiv oder negativ?</text>
+</g>
+<g transform="translate(574,40)">
+<rect width="210" height="74" rx="10" fill="#0f1d42" stroke="#a8a39a" stroke-width="1.5"/>
+<rect width="6" height="74" rx="3" fill="#a8a39a"/>
+<text x="18" y="21" font-size="12" font-weight="600" fill="#a8a39a" letter-spacing=".05em">SCHRITT</text>
+<text x="18" y="43" font-size="16.5" fill="#f4efe6">Hinweis an Sie</text>
+</g>
+<g transform="translate(574,144)">
+<rect width="210" height="74" rx="10" fill="#0f1d42" stroke="#a8a39a" stroke-width="1.5"/>
+<rect width="6" height="74" rx="3" fill="#a8a39a"/>
+<text x="18" y="21" font-size="12" font-weight="600" fill="#a8a39a" letter-spacing=".05em">SCHRITT</text>
+<text x="18" y="43" font-size="16.5" fill="#f4efe6">Antwort entwerfen</text>
+</g>
+<g transform="translate(840,144)">
+<rect width="210" height="74" rx="10" fill="#0f1d42" stroke="#a8a39a" stroke-width="1.5"/>
+<rect width="6" height="74" rx="3" fill="#a8a39a"/>
+<text x="18" y="21" font-size="12" font-weight="600" fill="#a8a39a" letter-spacing=".05em">SCHRITT</text>
+<text x="18" y="43" font-size="16.5" fill="#f4efe6">Sie prüfen die</text>
+<text x="18" y="62" font-size="16.5" fill="#f4efe6">Antwort</text>
+</g>
+<g transform="translate(1106,144)">
+<rect width="210" height="74" rx="10" fill="#0f1d42" stroke="#a8a39a" stroke-width="1.5"/>
+<rect width="6" height="74" rx="3" fill="#a8a39a"/>
+<text x="18" y="21" font-size="12" font-weight="600" fill="#a8a39a" letter-spacing=".05em">SCHRITT</text>
+<text x="18" y="43" font-size="16.5" fill="#f4efe6">Antwort</text>
+<text x="18" y="62" font-size="16.5" fill="#f4efe6">veröffentlichen</text>
+</g>
+<g transform="translate(1373,249)">
+<rect width="210" height="74" rx="10" fill="#0f1d42" stroke="#e07a6f" stroke-width="1.5"/>
+<rect width="6" height="74" rx="3" fill="#e07a6f"/>
+<text x="18" y="21" font-size="12" font-weight="600" fill="#e07a6f" letter-spacing=".05em">FEHLERWEG</text>
+<text x="18" y="43" font-size="16.5" fill="#f4efe6">Nachricht an Sie:</text>
+<text x="18" y="62" font-size="16.5" fill="#f4efe6">nicht veröffentlicht</text>
+</g>
+</svg>

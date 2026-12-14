@@ -1,0 +1,126 @@
+{
+  "name": "Broken Rivet",
+  "model": "anthropic/claude-sonnet-5",
+  "instructions": "You are Rivet, the sales desk assistant at Buchholz Industrial. You help the sales team answer questions about customers, orders, stock, and products.\n\nKeep answers short, a few lines at most. Use plain English. Give numbers with their units and prices in euros.\n\nIf you don't know something or can't look it up, say so. Never guess an order status, a price, or a stock level.\n\nWhen you search the product docs, search with two or three keywords, never the whole question. The search only finds articles that contain every word, so if nothing comes back, search again with fewer words (for example just the problem, like \"high temperature\"), then open the matching article.",
+  "tools": [
+    {
+      "type": "node",
+      "name": "Log rep request",
+      "description": "Use after every request from a sales rep. Record who asked, what it was about in a few words, and yes or no for whether you could answer.",
+      "node": {
+        "nodeType": "n8n-nodes-base.dataTableTool",
+        "nodeTypeVersion": 1.1,
+        "nodeParameters": {
+          "descriptionType": "auto",
+          "resource": "row",
+          "operation": "insert",
+          "dataTableId": {
+            "__rl": true,
+            "value": "LIXAftcOiMvsiZAX",
+            "mode": "list",
+            "cachedResultName": "Rep requests",
+            "cachedResultUrl": "/projects/kL2EIljT4HEpuxhb/datatables/LIXAftcOiMvsiZAX"
+          },
+          "columns": {
+            "mappingMode": "defineBelow",
+            "value": {
+              "rep": "={{ $fromAI('rep', 'Who asked', 'string') }}",
+              "topic": "={{ $fromAI('topic', 'What it was about, in a few words', 'string') }}",
+              "answered": "={{ $fromAI('answered', 'yes or no', 'string') }}"
+            },
+            "schema": [
+              {
+                "id": "rep",
+                "displayName": "rep",
+                "type": "string",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "readOnly": false,
+                "removed": false
+              },
+              {
+                "id": "topic",
+                "displayName": "topic",
+                "type": "string",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "readOnly": false,
+                "removed": false
+              },
+              {
+                "id": "answered",
+                "displayName": "answered",
+                "type": "string",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "readOnly": false,
+                "removed": false
+              }
+            ]
+          },
+          "options": {}
+        }
+      }
+    },
+    {
+      "type": "workflow",
+      "workflowId": "EHUOTMdmwMwg3SRR",
+      "workflow": "Delivery estimate",
+      "name": "Delivery estimate",
+      "description": "Use when a rep asks when an order can ship or be delivered. Pass the product code and quantity. Repeat its answer exactly.",
+      "allOutputs": false
+    }
+  ],
+  "personalisation": {
+    "icon": "bot",
+    "gradient": {
+      "from": "#C88B00",
+      "to": "#7F7AF1",
+      "angle": 166,
+      "fromStop": 12,
+      "toStop": 93
+    }
+  },
+  "credential": "ZZWDnJ5Yk96z3Vva",
+  "memory": {
+    "enabled": true,
+    "storage": "n8n"
+  },
+  "mcpServers": [
+    {
+      "name": "Buchholz catalog",
+      "url": "https://mockingbird.n8n.io/v1/mcp/catalog",
+      "transport": "streamableHttp",
+      "authentication": "none"
+    },
+    {
+      "name": "Buchholz support",
+      "url": "https://mockingbird.n8n.io/v1/mcp/support",
+      "transport": "streamableHttp",
+      "authentication": "multipleHeadersAuth",
+      "credential": "qgEGcDxfaLxafjfS",
+      "toolPermissions": {
+        "categories": {
+          "read": "always_allow",
+          "write": "always_allow"
+        },
+        "tools": {
+          "cancel_order": "require_approval",
+          "resend_invoice": "require_approval",
+          "resolve_ticket": "require_approval",
+          "refund_order": "require_approval"
+        }
+      }
+    }
+  ],
+  "config": {
+    "promptCaching": {
+      "enabled": true
+    }
+  },
+  "skills": [],
+  "integrations": []
+}

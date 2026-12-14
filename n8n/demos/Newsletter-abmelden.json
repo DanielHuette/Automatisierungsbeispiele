@@ -1,0 +1,159 @@
+{
+  "name": "Newsletter abmelden",
+  "nodes": [
+    {
+      "name": "Abmelde-Link geklickt",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "video-63d3e25f",
+        "options": {}
+      },
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Adresse übernehmen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "await new Promise((resolve) => setTimeout(resolve, 8280));\nreturn [{ json: { ...{\"mail\": \"leser@beispiel.test\", \"betrieb\": \"Friseursalon Muster\", \"newsletter\": \"Salon-Newsletter\"}, ...($input.first()?.json ?? {}) } }];"
+      },
+      "position": [
+        260,
+        0
+      ]
+    },
+    {
+      "name": "Abo beenden",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "select pg_sleep(5.69); insert into demo.protokoll (ablauf, schritt, daten) values ('Newsletter abmelden', 'Abo beenden', $1::jsonb) returning id",
+        "options": {
+          "queryReplacement": "={{ JSON.stringify($json) }}"
+        }
+      },
+      "position": [
+        520,
+        0
+      ]
+    },
+    {
+      "name": "Notiz 450 -175",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Sofort erledigt\n### Kein Austragen von Hand nötig.",
+        "width": 240,
+        "height": 150,
+        "color": 7
+      },
+      "position": [
+        450,
+        -175
+      ]
+    },
+    {
+      "name": "Adresse sperren",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "select pg_sleep(5.92); insert into demo.protokoll (ablauf, schritt, daten) values ('Newsletter abmelden', 'Adresse sperren', $1::jsonb) returning id",
+        "options": {
+          "queryReplacement": "={{ JSON.stringify($json) }}"
+        }
+      },
+      "position": [
+        780,
+        0
+      ]
+    },
+    {
+      "name": "Notiz 710 -175",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Zur Sicherheit\n### Gesperrte Adressen bekommen keine Post mehr.",
+        "width": 240,
+        "height": 150,
+        "color": 7
+      },
+      "position": [
+        710,
+        -175
+      ]
+    },
+    {
+      "name": "Bestätigungsseite anzeigen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "await new Promise((resolve) => setTimeout(resolve, 6560));\nreturn [{ json: { ...{\"mail\": \"leser@beispiel.test\", \"betrieb\": \"Friseursalon Muster\", \"newsletter\": \"Salon-Newsletter\"}, ...($input.first()?.json ?? {}) } }];"
+      },
+      "position": [
+        1040,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Abmelde-Link geklickt": {
+      "main": [
+        [
+          {
+            "node": "Adresse übernehmen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Adresse übernehmen": {
+      "main": [
+        [
+          {
+            "node": "Abo beenden",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Abo beenden": {
+      "main": [
+        [
+          {
+            "node": "Adresse sperren",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Adresse sperren": {
+      "main": [
+        [
+          {
+            "node": "Bestätigungsseite anzeigen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Berlin",
+    "saveManualExecutions": true,
+    "saveExecutionProgress": true,
+    "saveDataSuccessExecution": "all",
+    "saveDataErrorExecution": "all"
+  }
+}

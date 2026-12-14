@@ -1,0 +1,134 @@
+{
+  "name": "Eingangsrechnungen für die Buchhaltung vorbereiten",
+  "flow": [
+    {
+      "id": 1,
+      "mapper": {},
+      "module": "gateway:CustomWebHook",
+      "version": 1,
+      "metadata": {
+        "designer": {
+          "x": 4,
+          "y": 0,
+          "name": "Mail mit Rechnung im Postfach"
+        }
+      },
+      "parameters": {
+        "hook": null,
+        "maxResults": 1
+      }
+    },
+    {
+      "id": 2,
+      "mapper": {
+        "duration": 15
+      },
+      "module": "util:FunctionSleep",
+      "version": 1,
+      "metadata": {
+        "designer": {
+          "x": 311,
+          "y": 0,
+          "name": "Anhang lesen"
+        }
+      },
+      "parameters": {},
+      "onerror": [
+        {
+          "id": 3,
+          "mapper": {
+            "duration": 1
+          },
+          "module": "util:FunctionSleep",
+          "version": 1,
+          "metadata": {
+            "designer": {
+              "x": 618,
+              "y": 281,
+              "name": "Nachricht an Sie: Anhang nicht lesbar"
+            }
+          },
+          "parameters": {}
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "mapper": {
+        "duration": 7
+      },
+      "module": "util:FunctionSleep",
+      "version": 1,
+      "metadata": {
+        "designer": {
+          "x": 618,
+          "y": 0,
+          "name": "Betrag und Fälligkeit erkennen"
+        }
+      },
+      "parameters": {}
+    },
+    {
+      "id": 5,
+      "mapper": {
+        "duration": 8
+      },
+      "module": "util:FunctionSleep",
+      "version": 1,
+      "metadata": {
+        "designer": {
+          "x": 925,
+          "y": 0,
+          "name": "In der Buchhaltung ablegen"
+        }
+      },
+      "parameters": {}
+    },
+    {
+      "id": 6,
+      "mapper": {
+        "duration": 7
+      },
+      "module": "util:FunctionSleep",
+      "version": 1,
+      "metadata": {
+        "designer": {
+          "x": 1232,
+          "y": 0,
+          "name": "Sie geben die Zahlung frei"
+        }
+      },
+      "parameters": {}
+    },
+    {
+      "id": 7,
+      "mapper": {
+        "duration": 6
+      },
+      "module": "util:FunctionSleep",
+      "version": 1,
+      "metadata": {
+        "designer": {
+          "x": 1539,
+          "y": 0,
+          "name": "Zahlung vormerken"
+        }
+      },
+      "parameters": {}
+    }
+  ],
+  "metadata": {
+    "instant": true,
+    "version": 1,
+    "designer": {
+      "orphans": []
+    }
+  },
+  "scheduling": {
+    "type": "immediately"
+  },
+  "interface": {
+    "input": [],
+    "output": []
+  }
+}

@@ -1,0 +1,426 @@
+{
+  "name": "N50 Postausgang",
+  "nodes": [
+    {
+      "name": "Täglich 6:47",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "47 6 * * *"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Sperren",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "select postausgang.sperren() as frei",
+        "options": {}
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "name": "Frei?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.frei }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "name": "Fällige laden",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        660,
+        0
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "select postausgang.faellige(25) as mails, postausgang.rechnungen_ohne_pdf(10) as rechnungen, postausgang.absender() as absender, postausgang.smtp() as smtp, postausgang.speicher() as speicher",
+        "options": {}
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "name": "Versenden",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const nodemailer = require('nodemailer');\nconst { randomUUID } = require('crypto');\nconst http = require('http');\nconst documents = require('repocity-dokumente');\n\nconst UID_DOMAIN = 'firma.repocity.io';\nconst CRM_BUCKET = 'crm-documents';\nconst RADAR_BUCKET = 'documents';\nconst REPORTS_BUCKET = 'reports';\nconst PDF = 'application/pdf';\nconst QUOTE_PDF_WAIT_MS = 30 * 60_000;\nconst LINE_OCTETS = 75;\nconst DAY = /^(\\d{4})-(\\d{2})-(\\d{2})$/;\nconst KIND_LABEL = { visit: 'Vor-Ort-Gespräch', callback: 'Rückruf', call: 'Telefonat', video: 'Videogespräch' };\n\nconst input = $input.first().json;\nconst sender = input.absender;\nconst smtp = input.smtp;\nconst storage = input.speicher;\n\nconst BRAND_BLUE = '#0f2a5e';\nconst BRAND_GOLD = '#d6b16a';\nconst LIGHT_TEXT = '#e8eef8';\nconst DEFAULT_HOME = 'https://repocity.io';\nconst LOGO_URL = `${DEFAULT_HOME}/bilder/marke-mail.jpg`;\nconst WEB_ADDRESS = /https?:\\/\\/[^\\s<>\"]+[^\\s<>\".,;:!?)]/g;\nconst seller = Object.fromEntries(['owner_name', 'company_name', 'street', 'postal_code', 'city', 'phone', 'email', 'website']\n  .map((key) => [key, String(sender.signatur?.[key] ?? '').trim()]));\nconst escapeHtml = (text) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\"/g, '&quot;');\nconst withoutScheme = (address) => address.replace(/^https?:\\/\\//, '').replace(/\\/$/, '');\nconst withScheme = (address) => /^https?:\\/\\//.test(address) ? address : `https://${address}`;\nfunction contactLines() {\n  const lines = [];\n  const place = [seller.postal_code, seller.city].filter((part) => part !== '').join(' ');\n  const address = [seller.street, place].filter((part) => part !== '').join(', ');\n  if (address !== '') lines.push({ label: '', text: address });\n  if (seller.phone !== '') lines.push({ label: 'Telefon ', text: seller.phone, href: `tel:${seller.phone.replace(/[^\\d+]/g, '')}` });\n  if (seller.email !== '') lines.push({ label: '', text: seller.email, href: `mailto:${seller.email}` });\n  if (seller.website !== '') lines.push({ label: '', text: withoutScheme(seller.website), href: withScheme(seller.website) });\n  return lines;\n}\nfunction signedText(body) {\n  const lines = [seller.owner_name, seller.company_name, ...contactLines().map((line) => line.label + line.text)].filter((line) => line !== '');\n  return `${body.trimEnd()}\\n\\n-- \\n${lines.join('\\n')}\\n`;\n}\nfunction bodyHtml(body) {\n  const parts = [];\n  let last = 0;\n  for (const match of body.matchAll(WEB_ADDRESS)) {\n    parts.push(escapeHtml(body.slice(last, match.index)), `<a href=\"${escapeHtml(match[0])}\">${escapeHtml(match[0])}</a>`);\n    last = match.index + match[0].length;\n  }\n  parts.push(escapeHtml(body.slice(last)));\n  return parts.join('').trimEnd().replace(/\\r?\\n/g, '<br>\\n');\n}\nfunction contactHtml(line) {\n  const text = escapeHtml(line.text);\n  const shown = line.href === undefined ? text : `<a href=\"${escapeHtml(line.href)}\" style=\"color:${BRAND_GOLD};text-decoration:none\">${text}</a>`;\n  return escapeHtml(line.label) + shown;\n}\nfunction signedHtml(body) {\n  const home = seller.website !== '' ? withScheme(seller.website) : DEFAULT_HOME;\n  const owner = seller.owner_name === '' ? '' : `<p style=\"margin:12px 0 0;color:#ffffff;font-size:15px;font-weight:bold\">${escapeHtml(seller.owner_name)}</p>`;\n  const company = seller.company_name === '' ? '' : `<p style=\"margin:2px 0 8px;color:${BRAND_GOLD};font-size:14px\">${escapeHtml(seller.company_name)}</p>`;\n  const contacts = contactLines().map(contactHtml).join('<br>');\n  return `<!DOCTYPE html>\n<html lang=\"de\"><head><meta charset=\"utf-8\"><meta name=\"color-scheme\" content=\"light dark\"><meta name=\"supported-color-schemes\" content=\"light dark\"></head>\n<body style=\"margin:0;padding:16px;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.5\">\n<div>${bodyHtml(body)}</div>\n<table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" bgcolor=\"${BRAND_BLUE}\" style=\"margin-top:24px;border-collapse:collapse;background-color:${BRAND_BLUE};border-top:3px solid ${BRAND_GOLD}\">\n<tr><td style=\"padding:16px 20px;font-family:Arial,Helvetica,sans-serif\">\n<a href=\"${escapeHtml(home)}\"><img src=\"${LOGO_URL}\" width=\"240\" height=\"141\" alt=\"RepoCity\" style=\"display:block;border:0;width:240px;height:141px\"></a>\n${owner}${company}<p style=\"margin:0;color:${LIGHT_TEXT};font-size:13px;line-height:1.6\">${contacts}</p>\n</td></tr></table>\n</body></html>\n`;\n}\n\nfunction escapeText(value) {\n  return value.replace(/\\\\/g, '\\\\\\\\').replace(/;/g, '\\\\;').replace(/,/g, '\\\\,').replace(/\\r\\n|\\r|\\n/g, '\\\\n');\n}\n\nfunction foldLine(line) {\n  const parts = [];\n  let part = '';\n  let size = 0;\n  for (const char of line) {\n    const width = Buffer.byteLength(char, 'utf8');\n    if (size + width > LINE_OCTETS) {\n      parts.push(part);\n      part = ' ';\n      size = 1;\n    }\n    part += char;\n    size += width;\n  }\n  parts.push(part);\n  return parts.join('\\r\\n');\n}\n\nfunction utc(date) {\n  if (Number.isNaN(date.getTime())) throw new Error('Ungültige Zeit im Kalender.');\n  return date.toISOString().replace(/[-:]/g, '').replace(/\\.\\d{3}/, '');\n}\n\nfunction dayValue(day, offsetDays) {\n  const match = DAY.exec(day);\n  const date = match === null ? new Date(Number.NaN) : new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]) + offsetDays));\n  if (match === null || Number.isNaN(date.getTime()) || (offsetDays === 0 && date.toISOString().slice(0, 10) !== day)) {\n    throw new Error(`Ungültiger Tag im Kalender: ${day}`);\n  }\n  return date.toISOString().slice(0, 10).replace(/-/g, '');\n}\n\nfunction timeLines(appointment) {\n  if (appointment.starts_at === null || appointment.ends_at === null) {\n    return [`DTSTART;VALUE=DATE:${dayValue(appointment.starts_on, 0)}`, `DTEND;VALUE=DATE:${dayValue(appointment.starts_on, 1)}`];\n  }\n  const start = new Date(appointment.starts_at);\n  const end = new Date(appointment.ends_at);\n  if (end.getTime() <= start.getTime()) throw new Error('Das Ende eines Termins muss nach seinem Beginn liegen.');\n  return [`DTSTART:${utc(start)}`, `DTEND:${utc(end)}`];\n}\n\nfunction calendar(appointment, organizer, cancel, now) {\n  const label = KIND_LABEL[appointment.kind] ?? 'Termin';\n  const name = organizer.name.replace(/[\"\\p{Cc}]/gu, '').trim();\n  const lines = [\n    'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//RepoCity//CRM//DE', 'CALSCALE:GREGORIAN', `METHOD:${cancel ? 'CANCEL' : 'PUBLISH'}`,\n    'BEGIN:VEVENT', `UID:${appointment.id}@${UID_DOMAIN}`, `DTSTAMP:${utc(now)}`, ...timeLines(appointment),\n    ...(cancel ? ['SEQUENCE:1', 'STATUS:CANCELLED'] : []),\n    `SUMMARY:${escapeText(appointment.title)}`,\n    ...(appointment.location.trim() === '' ? [] : [`LOCATION:${escapeText(appointment.location)}`]),\n    `DESCRIPTION:${escapeText(`${cancel ? 'Abgesagt: ' : ''}${label} mit ${organizer.name}`)}`,\n    `ORGANIZER${name === '' ? '' : `;CN=\"${name}\"`}:mailto:${organizer.address}`,\n    'END:VEVENT', 'END:VCALENDAR',\n  ];\n  return lines.map(foldLine).join('\\r\\n') + '\\r\\n';\n}\n\nfunction calendarFile(mail, now) {\n  const cancel = mail.kind === 'appointment_cancel';\n  if (!mail.has_appointment_id) throw new Error(`Mail „${mail.subject}“: Termin fehlt.`);\n  if (mail.appointment === null) throw new Error(`Mail „${mail.subject}“: Der Termin ist gelöscht.`);\n  if (!cancel && mail.appointment.status === 'cancelled') throw new Error(`Mail „${mail.subject}“: Der Termin wurde abgesagt.`);\n  if (cancel && mail.appointment.status !== 'cancelled') throw new Error(`Mail „${mail.subject}“: Der Termin ist nicht abgesagt.`);\n  return {\n    filename: `${cancel ? 'Absage' : 'Termin'}_${mail.appointment.starts_on}.ics`,\n    content: calendar(mail.appointment, { name: sender.organizer, address: sender.address }, cancel, now),\n    contentType: `text/calendar; method=${cancel ? 'CANCEL' : 'PUBLISH'}; charset=utf-8`,\n    path: null,\n  };\n}\n\nfunction objectUrl(bucket, path) {\n  return `${storage.url}/storage/v1/object/${bucket}/${path.split('/').map(encodeURIComponent).join('/')}`;\n}\n\nfunction request(method, url, headers, body) {\n  return new Promise((resolve, reject) => {\n    const req = http.request(url, { method, headers: { apikey: storage.key, Authorization: `Bearer ${storage.key}`, ...headers } }, (res) => {\n      const chunks = [];\n      res.on('data', (chunk) => chunks.push(chunk));\n      res.on('end', () => {\n        const data = Buffer.concat(chunks);\n        if (res.statusCode >= 200 && res.statusCode < 300) resolve(data);\n        else reject(new Error(`${res.statusCode} ${data.toString('utf8').slice(0, 200)}`));\n      });\n    });\n    req.setTimeout(30_000, () => req.destroy(new Error('Zeitüberschreitung')));\n    req.on('error', reject);\n    if (body !== undefined) req.write(body);\n    req.end();\n  });\n}\n\nasync function call(method, url, headers, body, what) {\n  try {\n    return await request(method, url, headers, body);\n  } catch (error) {\n    throw new Error(`${what}: ${String(error.message ?? error)}`);\n  }\n}\n\nasync function download(path, bucket) {\n  return call('GET', objectUrl(bucket, path), {}, undefined, `Datei ${path} lesen`);\n}\n\nasync function save(doc, bytes) {\n  await call('POST', objectUrl(CRM_BUCKET, doc.file_path), { 'Content-Type': PDF, 'x-upsert': 'true', 'Content-Length': bytes.length }, bytes,\n    `Datei ${doc.file_path} speichern`);\n  const row = Buffer.from(JSON.stringify({ ...doc, mime_type: PDF, size_bytes: bytes.length }));\n  await call('POST', `${storage.url}/rest/v1/documents?on_conflict=file_path`, { 'Content-Type': 'application/json', 'Content-Length': row.length,\n    'Content-Profile': 'crm', Prefer: 'resolution=ignore-duplicates,return=minimal' }, row, `Dokument ${doc.file_path} eintragen`);\n}\n\nasync function store(doc, folder, title, bytes) {\n  const name = `${documents.safeName(title)}.pdf`;\n  const path = `customers/${doc.customer_id}/${folder}/${name}`;\n  const buffer = Buffer.from(bytes);\n  await save({ ...doc, title: `${title}.pdf`, file_path: path, source: 'generated' }, buffer);\n  return { filename: name, content: buffer, contentType: PDF, path };\n}\n\nasync function storedFile(path) {\n  return { filename: path.slice(path.lastIndexOf('/') + 1), content: await download(path, CRM_BUCKET), contentType: PDF, path };\n}\n\nfunction berlinDate(now) {\n  return new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Berlin' }).format(now);\n}\n\nfunction present(value, what) {\n  if (value === null || value === undefined) throw new Error(`${what} nicht gefunden.`);\n  return value;\n}\n\nasync function invoiceDocument(customerId, invoiceId, invoice, original) {\n  const data = documents.toInvoiceData(present(invoice, 'Rechnung'), original);\n  return store({ customer_id: customerId, kind: 'invoice', invoice_id: invoiceId }, 'rechnungen', documents.invoiceTitle(data), await documents.invoicePdf(data));\n}\n\nfunction radarState(radar) {\n  if (radar === null) return 'none';\n  if (radar.file_path !== null && radar.file_path !== '') return 'ready';\n  const error = radar.data?.error;\n  return typeof error === 'string' && error.trim() !== '' ? 'failed' : 'pending';\n}\n\nasync function quote(mail, doc, now) {\n  if (mail.quote_id === null) throw new Error(`Mail „${mail.subject}“: Angebot fehlt.`);\n  if (doc.existing !== null) return storedFile(doc.existing);\n  const radar = radarState(doc.radar);\n  if (radar === 'pending' && now.getTime() - Date.parse(mail.created_at) < QUOTE_PDF_WAIT_MS) return 'wait';\n  const data = documents.toQuoteData(present(doc.quote, 'Angebot'), present(doc.settings, 'Firmendaten'));\n  const target = { customer_id: mail.customer_id, kind: 'quote', quote_id: mail.quote_id };\n  if (radar === 'ready') return store(target, 'angebote', `Prüfbericht und Angebot ${data.number}`, await download(doc.radar.file_path, RADAR_BUCKET));\n  return store(target, 'angebote', `Angebot ${data.number}`, await documents.quotePdf(data));\n}\n\nasync function attachmentFor(mail, now) {\n  const doc = mail.dokument;\n  switch (mail.kind) {\n    case 'appointment':\n    case 'appointment_cancel':\n      return calendarFile(mail, now);\n    case 'contract': {\n      if (doc === null) return null;\n      const contract = present(doc.contract, 'Vertrag');\n      const title = `${contract.title} ${contract.number}`;\n      const bytes = await documents.contractPdf(title, contract.body, documents.toSeller(present(doc.settings, 'Firmendaten')));\n      return store({ customer_id: mail.customer_id, kind: 'contract', contract_id: contract.id }, 'vertraege', title, bytes);\n    }\n    case 'quote':\n      return quote(mail, doc, now);\n    case 'invoice':\n      if (mail.invoice_id === null) throw new Error(`Mail „${mail.subject}“: Rechnung fehlt.`);\n      return doc.existing !== null ? storedFile(doc.existing) : invoiceDocument(mail.customer_id, mail.invoice_id, doc.invoice, doc.original);\n    case 'dunning': {\n      if (mail.invoice_id === null) throw new Error(`Mail „${mail.subject}“: Rechnung fehlt.`);\n      if (doc.level === null) throw new Error(`Mail „${mail.subject}“: Mahnstufe fehlt.`);\n      const data = documents.toDunningData(present(doc.invoice, 'Rechnung'), doc.level, present(doc.settings, 'Firmendaten'), berlinDate(now));\n      const title = `${documents.dunningTitle(data.level)} ${data.invoiceNumber}`;\n      return store({ customer_id: mail.customer_id, kind: 'other', invoice_id: mail.invoice_id }, 'mahnungen', title, await documents.dunningPdf(data));\n    }\n    case 'audit_report': {\n      if (doc === null || doc.report_path === null) throw new Error(`Mail „${mail.subject}“: Bericht fehlt.`);\n      const path = doc.report_path;\n      return { filename: path.slice(path.lastIndexOf('/') + 1), content: await download(path, REPORTS_BUCKET), contentType: PDF, path: null };\n    }\n    default:\n      return null;\n  }\n}\n\nif (input.mails.length === 0 && input.rechnungen.length === 0) return [{ json: { leer: true } }];\nif (storage.key === '') throw new Error('Zugang zum Dateispeicher fehlt.');\n\nconst results = [];\nif (input.mails.length > 0) {\n  if (sender.address === '' || smtp.host === '' || smtp.port === '') throw new Error('Zugangsdaten für den Mailversand fehlen.');\n  const domain = sender.address.split('@')[1].toLowerCase();\n  const port = Number(smtp.port);\n  const transport = nodemailer.createTransport({\n    host: smtp.host,\n    port,\n    secure: port === 465,\n    requireTLS: port === 587,\n    ignoreTLS: port === 3025,\n    auth: smtp.password === '' ? undefined : { user: smtp.user, pass: smtp.password },\n  });\n  for (const mail of input.mails) {\n    const messageId = `<${randomUUID()}@${domain}>`;\n    try {\n      const file = await attachmentFor(mail, new Date());\n      if (file === 'wait') continue;\n      await transport.sendMail({\n        from: { name: sender.name, address: sender.address },\n        to: mail.to_address,\n        subject: mail.subject,\n        text: signedText(mail.body),\n        html: signedHtml(mail.body),\n        messageId,\n        headers: mail.list_unsubscribe === '' ? {} : {\n          'List-Unsubscribe': `<${mail.list_unsubscribe}>`,\n          'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',\n        },\n        attachments: file === null ? [] : [{ filename: file.filename, content: file.content, contentType: file.contentType }],\n      });\n      results.push({ json: { id: mail.id, ok: true, message_id: messageId, from_address: sender.address, from_name: sender.name,\n        has_attachment: file !== null, attachment_path: file?.path ?? '' } });\n    } catch (error) {\n      results.push({ json: { id: mail.id, ok: false, error: String(error.message ?? error) } });\n    }\n  }\n}\n\nfor (const invoice of input.rechnungen) {\n  try {\n    await invoiceDocument(invoice.customer_id, invoice.invoice_id, invoice.invoice, invoice.original);\n  } catch (error) {\n    const vorgang = `Rechnung ${invoice.invoice?.number ?? invoice.invoice_id}`;\n    const fehler = String(error.message ?? error);\n    results.push({ json: { hinweis: true, art: 'fehler', vorgang, grund: `Rechnungs-PDF nicht erzeugt: ${fehler}`,\n      details: { invoice_id: invoice.invoice_id }, betreff: `Rechnungs-PDF fehlt: ${vorgang}`,\n      text: `Für ${vorgang} konnte kein PDF erzeugt werden.\\n\\nFehler: ${fehler}\\n\\nDer Fall steht in der Liste \"Prüfen\".` } });\n  }\n}\n\nreturn results.length === 0 ? [{ json: { leer: true } }] : results;\n"
+      }
+    },
+    {
+      "name": "Ergebnis",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        1100,
+        0
+      ],
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "outputKey": "gesendet",
+              "renameOutput": true,
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "s1",
+                    "leftValue": "={{ $json.ok }}",
+                    "rightValue": true,
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "outputKey": "gescheitert",
+              "renameOutput": true,
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "s2",
+                    "leftValue": "={{ $json.ok === false }}",
+                    "rightValue": true,
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "outputKey": "hinweis",
+              "renameOutput": true,
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "s3",
+                    "leftValue": "={{ $json.hinweis }}",
+                    "rightValue": true,
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra",
+          "renameFallbackOutput": "leer"
+        }
+      }
+    },
+    {
+      "name": "Als gesendet ablegen",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        1320,
+        -160
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "select postausgang.gesendet($1::uuid, $2, $3, $4, $5::boolean, $6) as abgelegt",
+        "options": {
+          "queryReplacement": "={{ [ $json.id, $json.message_id, $json.from_address, $json.from_name, $json.has_attachment, $json.attachment_path ] }}"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "name": "Fehlschlag festhalten",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        1320,
+        0
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "select postausgang.gescheitert($1::uuid, $2) as stand",
+        "options": {
+          "queryReplacement": "={{ [ $json.id, $json.error ] }}"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "name": "In Prüfen eintragen",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        1320,
+        160
+      ],
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "value": "U04PruefenEintr",
+          "mode": "id"
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      }
+    },
+    {
+      "name": "Daniel benachrichtigen",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        1320,
+        320
+      ],
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "value": "U05NachrichtDan",
+          "mode": "id"
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      }
+    },
+    {
+      "name": "Freigeben",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        1560,
+        0
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "select postausgang.freigeben()",
+        "options": {}
+      },
+      "executeOnce": true,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    }
+  ],
+  "connections": {
+    "Sperren": {
+      "main": [
+        [
+          {
+            "node": "Frei?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Frei?": {
+      "main": [
+        [
+          {
+            "node": "Fällige laden",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Fällige laden": {
+      "main": [
+        [
+          {
+            "node": "Versenden",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Versenden": {
+      "main": [
+        [
+          {
+            "node": "Ergebnis",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ergebnis": {
+      "main": [
+        [
+          {
+            "node": "Als gesendet ablegen",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Fehlschlag festhalten",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "In Prüfen eintragen",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Daniel benachrichtigen",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Freigeben",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "In Prüfen eintragen": {
+      "main": [
+        [
+          {
+            "node": "Freigeben",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Als gesendet ablegen": {
+      "main": [
+        [
+          {
+            "node": "Freigeben",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fehlschlag festhalten": {
+      "main": [
+        [
+          {
+            "node": "Freigeben",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Täglich 6:47": {
+      "main": [
+        [
+          {
+            "node": "Sperren",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Berlin",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "none",
+    "saveManualExecutions": false,
+    "saveExecutionProgress": false
+  }
+}

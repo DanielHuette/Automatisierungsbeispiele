@@ -1,0 +1,367 @@
+{
+  "name": "Social-Media-Beiträge posten",
+  "nodes": [
+    {
+      "name": "Neues Foto hochgeladen",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "video-5703529d",
+        "options": {}
+      },
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Neue Fotos abholen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "await new Promise((resolve) => setTimeout(resolve, 6900));\nreturn [{ json: { ...{\"firma\": \"Friseursalon Muster\", \"ort\": \"Münster\", \"foto\": \"vorher-nachher-balayage.jpg\", \"neuigkeit\": \"Neue Balayage-Technik, Termine ab Januar\", \"erster_monat\": \"ja\"}, ...($input.first()?.json ?? {}) } }];"
+      },
+      "position": [
+        260,
+        0
+      ]
+    },
+    {
+      "name": "Beitrag pro Plattform",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "parameters": {
+        "promptType": "define",
+        "text": "Sie betreuen die Social-Media-Auftritte von Friseursalon Muster in Münster. Neuigkeit: Neue Balayage-Technik, Termine ab Januar. Foto: vorher-nachher-balayage.jpg. Schreiben Sie je einen passenden Beitrag für Instagram (locker, wenige Hashtags) und Facebook (etwas ausführlicher). Höchstens drei Sätze insgesamt, ohne Einleitung."
+      },
+      "position": [
+        520,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "name": "Claude (KI-Modell)",
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.3,
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "id",
+          "value": "claude-haiku-5-5"
+        },
+        "options": {
+          "maxTokensToSample": 2000
+        }
+      },
+      "position": [
+        600,
+        200
+      ]
+    },
+    {
+      "name": "Vorschau ablegen",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "select pg_sleep(17.67); insert into demo.protokoll (ablauf, schritt, daten) values ('Social-Media-Beiträge posten', 'Vorschau ablegen', $1::jsonb) returning id",
+        "options": {
+          "queryReplacement": "={{ JSON.stringify($json) }}"
+        }
+      },
+      "position": [
+        880,
+        0
+      ]
+    },
+    {
+      "name": "Sie geben frei",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "parameters": {
+        "amount": 8,
+        "unit": "seconds"
+      },
+      "position": [
+        1140,
+        0
+      ]
+    },
+    {
+      "name": "Notiz 1070 -175",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Hier entscheiden Sie\n### Im ersten Monat geht nichts ohne Ihre Freigabe.",
+        "width": 240,
+        "height": 150,
+        "color": 6
+      },
+      "position": [
+        1070,
+        -175
+      ]
+    },
+    {
+      "name": "Sie können noch stoppen",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "parameters": {
+        "amount": 7.4,
+        "unit": "seconds"
+      },
+      "position": [
+        1400,
+        0
+      ]
+    },
+    {
+      "name": "Notiz 1330 -175",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Hier entscheiden Sie\n### Bis zum Vortag können Sie den Beitrag anhalten.",
+        "width": 240,
+        "height": 150,
+        "color": 6
+      },
+      "position": [
+        1330,
+        -175
+      ]
+    },
+    {
+      "name": "Beiträge veröffentlichen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "await new Promise((resolve) => setTimeout(resolve, $runIndex === 0 ? 6900 : 7030));\nif ($runIndex === 0) {\n  throw new Error('Dienst antwortet nicht (Zeitüberschreitung)');\n}\nreturn [{ json: {\"firma\": \"Friseursalon Muster\", \"ort\": \"Münster\", \"foto\": \"vorher-nachher-balayage.jpg\", \"neuigkeit\": \"Neue Balayage-Technik, Termine ab Januar\", \"erster_monat\": \"ja\"} }];"
+      },
+      "position": [
+        1660,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 5000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "name": "Nachricht an Sie",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "await new Promise((resolve) => setTimeout(resolve, 7550));\nreturn [{ json: { ...{\"firma\": \"Friseursalon Muster\", \"ort\": \"Münster\", \"foto\": \"vorher-nachher-balayage.jpg\", \"neuigkeit\": \"Neue Balayage-Technik, Termine ab Januar\", \"erster_monat\": \"ja\"}, ...($input.first()?.json ?? {}) } }];"
+      },
+      "position": [
+        1530,
+        360
+      ]
+    },
+    {
+      "name": "Sie prüfen den Zugang",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "parameters": {
+        "amount": 9.4,
+        "unit": "seconds"
+      },
+      "position": [
+        1800,
+        360
+      ]
+    },
+    {
+      "name": "Notiz 1460 185",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Absicherung\n### Nach zwei Fehlversuchen bekommen Sie Bescheid.",
+        "width": 240,
+        "height": 150,
+        "color": 7
+      },
+      "position": [
+        1460,
+        185
+      ]
+    },
+    {
+      "name": "Notiz 1730 185",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Hier entscheiden Sie\n### Sie prüfen, dann läuft es weiter.",
+        "width": 240,
+        "height": 150,
+        "color": 6
+      },
+      "position": [
+        1730,
+        185
+      ]
+    },
+    {
+      "name": "Notiz 1590 -175",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Zwei Versuche\n### Antwortet der Dienst nicht: neuer Versuch nach 5 Sekunden.",
+        "width": 240,
+        "height": 150,
+        "color": 7
+      },
+      "position": [
+        1590,
+        -175
+      ]
+    },
+    {
+      "name": "Veröffentlicht vermerken",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "select pg_sleep(7.2); insert into demo.protokoll (ablauf, schritt, daten) values ('Social-Media-Beiträge posten', 'Veröffentlicht vermerken', $1::jsonb) returning id",
+        "options": {
+          "queryReplacement": "={{ JSON.stringify($json) }}"
+        }
+      },
+      "position": [
+        1920,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Neues Foto hochgeladen": {
+      "main": [
+        [
+          {
+            "node": "Neue Fotos abholen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claude (KI-Modell)": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Beitrag pro Plattform",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Neue Fotos abholen": {
+      "main": [
+        [
+          {
+            "node": "Beitrag pro Plattform",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Beitrag pro Plattform": {
+      "main": [
+        [
+          {
+            "node": "Vorschau ablegen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Vorschau ablegen": {
+      "main": [
+        [
+          {
+            "node": "Sie geben frei",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sie geben frei": {
+      "main": [
+        [
+          {
+            "node": "Sie können noch stoppen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Beiträge veröffentlichen": {
+      "main": [
+        [
+          {
+            "node": "Veröffentlicht vermerken",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Nachricht an Sie",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Nachricht an Sie": {
+      "main": [
+        [
+          {
+            "node": "Sie prüfen den Zugang",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sie prüfen den Zugang": {
+      "main": [
+        [
+          {
+            "node": "Beiträge veröffentlichen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sie können noch stoppen": {
+      "main": [
+        [
+          {
+            "node": "Beiträge veröffentlichen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Berlin",
+    "saveManualExecutions": true,
+    "saveExecutionProgress": true,
+    "saveDataSuccessExecution": "all",
+    "saveDataErrorExecution": "all"
+  }
+}

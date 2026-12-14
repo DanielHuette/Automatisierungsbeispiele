@@ -1,0 +1,112 @@
+{
+  "name": "N61 Monatsrückblick",
+  "nodes": [
+    {
+      "name": "Monatserster 7:10",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "10 7 1 * *"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Rückblick erstellen",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "select betreff, inhalt as text from steuerung.monatsrueckblick()",
+        "options": {}
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "name": "Voraussetzungen anhängen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const { voraussetzungen } = require('repocity-betrieb');\n\nconst rueckblick = $input.first().json;\nconst offen = voraussetzungen.abschnitt(voraussetzungen.ausDatei());\nreturn [{ json: { betreff: rueckblick.betreff, text: offen === '' ? rueckblick.text : `${rueckblick.text}\\n\\n${offen}` } }];\n"
+      }
+    },
+    {
+      "name": "Daniel benachrichtigen",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        660,
+        0
+      ],
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "value": "U05NachrichtDan",
+          "mode": "id"
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Monatserster 7:10": {
+      "main": [
+        [
+          {
+            "node": "Rückblick erstellen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rückblick erstellen": {
+      "main": [
+        [
+          {
+            "node": "Voraussetzungen anhängen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Voraussetzungen anhängen": {
+      "main": [
+        [
+          {
+            "node": "Daniel benachrichtigen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Berlin"
+  }
+}
