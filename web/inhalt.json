@@ -411,7 +411,7 @@
   "gruppe": "make",
   "name": "Nach dem Termin um eine Bewertung bitten",
   "ausloeser": "Termin ist erledigt",
-  "text": "Zwei Stunden nach dem Termin wird der Kunde gefragt, wie es war. Zufriedene Kunden bekommen eine Bitte um eine Google-Bewertung, bei Unzufriedenheit melden Sie sich persönlich.",
+  "text": "Zwei Stunden nach dem Termin wird der Kunde gefragt, wie es war. Danach bekommt jeder Kunde den Link für eine Google-Bewertung, egal wie die Antwort ausfällt. Bei Kritik bekommen Sie zusätzlich Bescheid und melden sich persönlich.",
   "datei": "make/Nach-dem-Termin-um-eine-Bewertung-bitten.blueprint.json",
   "film": "Nach-dem-Termin-um-eine-Bewertung-bitten.mp4"
  },

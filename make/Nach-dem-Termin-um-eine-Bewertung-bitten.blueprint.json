@@ -59,7 +59,7 @@
         "designer": {
           "x": 900,
           "y": 0,
-          "name": "Ist der Kunde zufrieden?"
+          "name": "Gibt es Kritik?"
         }
       },
       "parameters": {},
@@ -82,12 +82,12 @@
               },
               "parameters": {},
               "filter": {
-                "name": "Unzufrieden",
+                "name": "Zusätzlich bei Kritik",
                 "conditions": [
                   [
                     {
-                      "a": "{{1.zufrieden}}",
-                      "b": "nein",
+                      "a": "{{1.kritik}}",
+                      "b": "ja",
                       "o": "text:equal"
                     }
                   ]
@@ -109,7 +109,7 @@
                 "designer": {
                   "x": 1207,
                   "y": 0,
-                  "name": "Um Google-Bewertung bitten"
+                  "name": "Jedem den Google-Link senden"
                 }
               },
               "parameters": {}
