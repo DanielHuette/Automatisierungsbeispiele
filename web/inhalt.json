@@ -67,7 +67,7 @@
   "gruppe": "betrieb",
   "name": "Z03 Tagesroutine CRM",
   "ausloeser": "Täglich um 6:00",
-  "text": "Die tägliche Runde der Kundenverwaltung (CRM, Customer Relationship Management): Mahnungen, Abo-Rechnungen, fällige Monatsprüfungen, Bitten um Bewertung, abgelaufene Angebote und Nachfass-Mails. Jeder Teil ist einzeln abgesichert, ein Fehler stoppt die anderen nicht.",
+  "text": "Die tägliche Runde der Kundenverwaltung (CRM, Customer Relationship Management): Mahnungen, Abo-Rechnungen, fällige Monatsprüfungen, Bitten um Bewertung und abgelaufene Angebote. Jeder Teil ist einzeln abgesichert, ein Fehler stoppt die anderen nicht.",
   "datei": "n8n/betrieb/Z03-Tagesroutine-CRM.json",
   "film": null
  },
@@ -126,14 +126,6 @@
   "text": "Jede Anfrage aus dem Kontaktformular wird festgehalten, und der Absender bekommt sofort eine Bestätigung.",
   "datei": "n8n/demos/Anfrage-über-das-Kontaktformular.json",
   "film": "Anfrage-über-das-Kontaktformular.mp4"
- },
- {
-  "gruppe": "demo",
-  "name": "Angebot nachfassen",
-  "ausloeser": "Täglich um 9:00 Uhr",
-  "text": "Jeden Tag werden offene Angebote ohne Antwort gefunden und per Mail nachgefasst. Die nächste Erinnerung wird gleich mit eingeplant.",
-  "datei": "n8n/demos/Angebot-nachfassen.json",
-  "film": "Angebot-nachfassen.mp4"
  },
  {
   "gruppe": "demo",
