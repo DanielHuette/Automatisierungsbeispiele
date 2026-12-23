@@ -1,6 +1,6 @@
 # Automatisierungsbeispiele
 
-Automatisierungen von RepoCity: zwölf n8n-Abläufe, die im eigenen Betrieb laufen, 34 n8n-Demos und sieben Make-Szenarien für typische Büroaufgaben kleiner Betriebe, dazu der KI-Agent Rivet.
+Automatisierungen von RepoCity: zwölf n8n-Abläufe, die im eigenen Betrieb laufen, 35 n8n-Demos und sieben Make-Szenarien für typische Büroaufgaben kleiner Betriebe, dazu der KI-Agent Rivet.
 
 **Ansehen:** [automatisierung.repocity.io](https://automatisierung.repocity.io). Dort gibt es zu jedem Ablauf ein Ablaufbild, eine kurze Erklärung und zu den Demos einen Erklärfilm.
 
@@ -9,7 +9,7 @@ Automatisierungen von RepoCity: zwölf n8n-Abläufe, die im eigenen Betrieb lauf
 | Ordner | Inhalt |
 |---|---|
 | `n8n/betrieb/` | 12 Abläufe aus dem Betrieb von RepoCity: Postausgang, Postfach, Einordnen von Mails mit KI, Fristen, Monatsrückblick, Kosten, Morgenüberblick, Tagesroutine der Kundenverwaltung, Terminerinnerungen, Belege |
-| `n8n/demos/` | 34 Demo-Abläufe, zum Beispiel Anfragen, Angebote, Rechnungen, Mahnungen, Newsletter, Termine, Bewertungen und Datenschutz-Auskunft |
+| `n8n/demos/` | 35 Demo-Abläufe, zum Beispiel Anfragen, Angebote, Rechnungen, Mahnungen, Newsletter, Termine, Bewertungen und Datenschutz-Auskunft |
 | `make/` | 7 Make-Szenarien als Blueprint-Dateien (Exportformat von Make) |
 | `rivet/` | KI-Agent Rivet aus dem Kurs AI201 der n8n Academy, mit eigener Beschreibung |
 | `web/` | Die Seite automatisierung.repocity.io |

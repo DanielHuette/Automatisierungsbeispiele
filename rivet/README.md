@@ -45,7 +45,7 @@ Eine Regel in den Anweisungen allein reicht dafür nicht, denn ein Sprachmodell 
 
 Teil des Kurses war ein absichtlich kaputter Agent mit drei versteckten Fehlern. Ich habe sie über die Sitzungsprotokolle gefunden und behoben:
 
-1. **Dokumentsuche fand nichts:** Der Agent suchte mit der ganzen Frage, die Suche verlangt aber, dass jedes Wort im Artikel vorkommt. Lösung: in den Anweisungen mit zwei, drei Stichwörtern suchen und bei null Treffern mit weniger Wörtern erneut suchen.
+1. **Dokumentsuche fand nichts:** Der Agent suchte mit der ganzen Frage, die Suche verlangt aber, dass jedes Wort im Artikel vorkommt. Lösung: in den Anweisungen mit zwei, drei Stichwörtern suchen und bei null Treffern mit weniger Wörtern nachfassen.
 2. **Ticketnummern fehlten:** Das Werkzeug lieferte sie, eine Zeile in den Anweisungen verbot sie aber. Die Zeile ist gelöscht.
 3. **Erstattungen ohne Rückfrage:** `refund_order` fehlte in der Freigabeliste und ist jetzt ergänzt.
 
